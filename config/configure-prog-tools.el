@@ -55,11 +55,11 @@
   :ensure (exercism :type git
                     :host github
                     :repo "jsperger/exercism.el")
-  :defer t
   :custom
   (exercism-state-file (no-littering-expand-var-file-name "exercism-state.el"))
   :config
-  (evil-set-initial-state 'exercism-track-list-mode 'emacs))
+  (evil-set-initial-state 'exercism-track-list-mode 'emacs)
+  )
 ;; Packages for Learning Programming Languages:1 ends here
 
 ;; Local Variables:

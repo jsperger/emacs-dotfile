@@ -5456,7 +5456,7 @@ The elpaca recipe needs to be modified to generate =symbols.eld=
 
 *** Packages for Learning Programming Languages
 :PROPERTIES:
-:LAST_MODIFIED: [2026-11-24 Tue 21:42]
+:LAST_MODIFIED: [2026-11-26 Thu 08:35]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: packages-for-learning-programming-languages
 :END:
@@ -5466,11 +5466,11 @@ The elpaca recipe needs to be modified to generate =symbols.eld=
   :ensure (exercism :type git
                     :host github
                     :repo "jsperger/exercism.el")
-  :defer t
   :custom
   (exercism-state-file (no-littering-expand-var-file-name "exercism-state.el"))
   :config
-  (evil-set-initial-state 'exercism-track-list-mode 'emacs))
+  (evil-set-initial-state 'exercism-track-list-mode 'emacs)
+  )
 #+end_src
 
 *** Footer for configure programming tools
