@@ -1934,8 +1934,8 @@ Don't know if this is still the case but for a spell the emacs package wouldn't 
 #+end_src
 **** Terminal configuration
 :PROPERTIES:
-:LAST_MODIFIED: [2026-11-04 Wed 11:48]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.1
+:LAST_MODIFIED: [2026-11-26 Thu 01:02]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: terminal-configuration
 :END:
 
@@ -1946,14 +1946,11 @@ downloading =M-x ghostel-download-module= or compiling =M-x
 ghostel-module-compile= the ghostel module is then required. 
 
 #+begin_src emacs-lisp
-(use-package vterm
-  :general (tyrant-def "av" 'vterm
-                       "aV" 'vterm-other-window
-                       )
-  )
-
 (use-package ghostel
   :init (setq ghostel-module-auto-install nil)
+  :general (tyrant-def "av" 'ghostel
+             "aV" 'ghostel-other
+             )
   )
 
 (use-package evil-ghostel
@@ -1962,6 +1959,22 @@ ghostel-module-compile= the ghostel module is then required.
   )
 
 #+end_src
+***** Disabled terminal packages
+:PROPERTIES:
+:LAST_MODIFIED: [2026-11-26 Thu 00:35]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
+:END:
+
+Switched to ghostel from vterm
+
+#+begin_src emacs-lisp :tangle no :eval no :comments no
+(use-package vterm
+  :general (tyrant-def "av" 'vterm
+                       "aV" 'vterm-other-window
+                       )
+  )
+#+end_src
+
 *** Data format modes
 :PROPERTIES:
 :CUSTOM_ID: data-format-modes

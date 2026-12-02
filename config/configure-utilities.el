@@ -90,14 +90,11 @@
 ;; Search utilities:1 ends here
 
 ;; [[file:../its-lit.org::#terminal-configuration][Terminal configuration:1]]
-(use-package vterm
-  :general (tyrant-def "av" 'vterm
-                       "aV" 'vterm-other-window
-                       )
-  )
-
 (use-package ghostel
   :init (setq ghostel-module-auto-install nil)
+  :general (tyrant-def "av" 'ghostel
+             "aV" 'ghostel-other
+             )
   )
 
 (use-package evil-ghostel
