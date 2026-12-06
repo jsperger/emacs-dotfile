@@ -13,6 +13,7 @@
         org-confirm-babel-evaluate nil
         )
   :config
+  (require 'org-archive)
   (setopt org-latex-bib-compiler "biber"
           org-latex-compiler "lualatex"
           org-babel-load-languages '((emacs-lisp . t)

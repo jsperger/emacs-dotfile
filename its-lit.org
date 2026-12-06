@@ -204,6 +204,7 @@ count of {{{word-count}}}.*
   - [[#my-keybinding-helpersel][my-keybinding-helpers.el]]
   - [[#my-lang-helpersel][my-lang-helpers.el]]
   - [[#my-lsp-bridge-helpersel][my-lsp-bridge-helpers.el]]
+  - [[#my-llm-helpersel][my-llm-helpers.el]]
   - [[#my-org-helpersel][my-org-helpers.el]]
   - [[#my-theme-helpersel][my-theme-helpers.el]]
   - [[#my-vc-helpersel][my-vc-helpers.el]]
@@ -2494,8 +2495,8 @@ These packages have the distinction of being useful but I don't use them enough,
 
 *** Configure base org settings and major mode keybinds
 :PROPERTIES:
-:LAST_MODIFIED: [2026-06-27 Sat 09:19]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.90
+:LAST_MODIFIED: [2026-12-06 Sun 01:20]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: configure-base-org-settings-and-major-mode-keybinds
 :END:
 
@@ -2510,6 +2511,7 @@ These packages have the distinction of being useful but I don't use them enough,
         org-confirm-babel-evaluate nil
         )
   :config
+  (require 'org-archive) ; workaround for a bug in org auto-loads
   (setopt org-latex-bib-compiler "biber"
           org-latex-compiler "lualatex"
           org-babel-load-languages '((emacs-lisp . t)
