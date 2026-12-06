@@ -193,6 +193,19 @@
   )
 ;; Rust programming:1 ends here
 
+;; [[file:../its-lit.org::#swift-programming][Swift programming:1]]
+(use-package swift-mode
+	:mode ("\\.swift\\'" . swift-mode)
+  :general
+  (despot-def (swift-mode-map)
+    :major-modes '(swift-mode)
+    "c" 'swift-mode:build-swift-module
+		"k" 'swift-mode:debug-swift-module
+		"r" 'run-swift
+    )
+	)
+;; Swift programming:1 ends here
+
 ;; Local Variables:
 ;; no-byte-compile: t
 ;; no-native-compile: t

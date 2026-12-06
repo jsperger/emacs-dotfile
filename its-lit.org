@@ -126,6 +126,7 @@ count of {{{word-count}}}.*
       - [[#keymap-references-for-ess][Keymap references for ess]]
       - [[#disabled-r-packages][Disabled R packages]]
     - [[#rust-programming][Rust programming]]
+    - [[#swift-programming][Swift programming]]
     - [[#programming-languages-footer][Programming languages footer]]
   - [[#configure-themes][Configure themes]]
     - [[#preserve-appearance-of-collapsed-outline-headings-until-window-edge][Preserve appearance of collapsed outline headings until window edge]]
@@ -3499,6 +3500,26 @@ C-c C-. w				ess-rutils-load-workspace
              )
   )
 #+end_src
+*** Swift programming
+:PROPERTIES:
+:CUSTOM_ID: swift-programming
+:LAST_MODIFIED: [2026-12-06 Sun 18:40]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
+:END:
+
+#+begin_src emacs-lisp 
+(use-package swift-mode
+	:mode ("\\.swift\\'" . swift-mode)
+  :general
+  (despot-def (swift-mode-map)
+    :major-modes '(swift-mode)
+    "c" 'swift-mode:build-swift-module
+		"k" 'swift-mode:debug-swift-module
+		"r" 'run-swift
+    )
+	)
+#+end_src
+
 
 *** Programming languages footer
 :PROPERTIES:
