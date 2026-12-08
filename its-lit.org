@@ -1392,8 +1392,8 @@ See [[info:elisp#Special Properties][elisp#Special Properties]] for intangible e
 #+end_src
 *** Configuring built-in packages
 :PROPERTIES:
-:LAST_MODIFIED: [2026-01-21 Wed 19:25]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.50
+:LAST_MODIFIED: [2026-12-08 Tue 00:15]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: configuring-built-in-packages
 :END:
 
@@ -1404,20 +1404,29 @@ See [[info:elisp#Special Properties][elisp#Special Properties]] for intangible e
   :config
   (setopt global-auto-revert-non-file-buffers t
           auto-revert-verbose nil
+          )
   )
-)
 
 (use-package dired
   :ensure nil
   :defer t
   :config
+  ;; Source - https://stackoverflow.com/a/56096775
+  ;; Posted by anquegi
+  ;; Retrieved 2026-12-07, License - CC BY-SA 4.0
+  (when (string= system-type "darwin")
+    (setq dired-use-ls-dired t
+          insert-directory-program "/opt/homebrew/bin/gls"
+          )
+    )
+  ;; 
   (setopt dired-auto-revert-buffer t
           dired-kill-when-opening-new-dired-buffer  t
           dired-create-destination-dirs 'always
           dired-do-revert-buffer t
           dired-dwim-target t
+          dired-listing-switches "-aBhl --group-directories-first"
           dired-vc-rename-file t
-          dired-listing-switches "-alh"
           )
   )
 

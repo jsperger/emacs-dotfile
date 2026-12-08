@@ -46,20 +46,29 @@
   :config
   (setopt global-auto-revert-non-file-buffers t
           auto-revert-verbose nil
+          )
   )
-)
 
 (use-package dired
   :ensure nil
   :defer t
   :config
+  ;; Source - https://stackoverflow.com/a/56096775
+  ;; Posted by anquegi
+  ;; Retrieved 2026-12-07, License - CC BY-SA 4.0
+  (when (string= system-type "darwin")
+    (setq dired-use-ls-dired t
+          insert-directory-program "/opt/homebrew/bin/gls"
+          )
+    )
+  ;; 
   (setopt dired-auto-revert-buffer t
           dired-kill-when-opening-new-dired-buffer  t
           dired-create-destination-dirs 'always
           dired-do-revert-buffer t
           dired-dwim-target t
+          dired-listing-switches "-aBhl --group-directories-first"
           dired-vc-rename-file t
-          dired-listing-switches "-alh"
           )
   )
 
