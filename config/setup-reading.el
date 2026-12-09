@@ -3,6 +3,7 @@
 (use-package djvu)
 
 (use-package nov
+  :disabled
 	:mode ("\\.epub\\'" . nov-mode)
 	:hook (nov-mode . visual-line-mode)
 	:config
@@ -13,6 +14,7 @@
         )
 
 (use-package pdf-tools
+  :disabled
 ;;  :ensure (:post-build (pdf-tools-install))
   :mode ("\\.pdf\\'" . pdf-view-mode)
   :hook (pdf-view-mode . (lambda () (visual-fill-column-mode -1)))
@@ -23,6 +25,13 @@
           pdf-view-use-unicode-ligther nil
           )
 )
+
+(use-package emureader
+  :mode (
+         ("\\.pdf\\'" . emureader-mode)
+         ("\\.epub\\'" . emureader-mode)
+         )
+  )
 
 ;; Structure and Interpretation of Computer Programs as info file
 (use-package sicp)

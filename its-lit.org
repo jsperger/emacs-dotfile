@@ -5929,6 +5929,8 @@ TODO: replace deprecated =:post-build= command with =:build= but first check if 
 *** Reading package declarations
 :PROPERTIES:
 :CUSTOM_ID: reading-package-declarations
+:LAST_MODIFIED: [2026-12-09 Wed 17:39]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 #+begin_src emacs-lisp :tangle config/setup-reading.el
 ;;; config/setup-reading.el --- Reading tools -*- lexical-binding: t -*-
@@ -5936,6 +5938,7 @@ TODO: replace deprecated =:post-build= command with =:build= but first check if 
 (use-package djvu)
 
 (use-package nov
+  :disabled
 	:mode ("\\.epub\\'" . nov-mode)
 	:hook (nov-mode . visual-line-mode)
 	:config
@@ -5946,6 +5949,7 @@ TODO: replace deprecated =:post-build= command with =:build= but first check if 
         )
 
 (use-package pdf-tools
+  :disabled
 ;;  :ensure (:post-build (pdf-tools-install))
   :mode ("\\.pdf\\'" . pdf-view-mode)
   :hook (pdf-view-mode . (lambda () (visual-fill-column-mode -1)))
@@ -5956,6 +5960,13 @@ TODO: replace deprecated =:post-build= command with =:build= but first check if 
           pdf-view-use-unicode-ligther nil
           )
 )
+
+(use-package emureader
+  :mode (
+         ("\\.pdf\\'" . emureader-mode)
+         ("\\.epub\\'" . emureader-mode)
+         )
+  )
 
 ;; Structure and Interpretation of Computer Programs as info file
 (use-package sicp)
