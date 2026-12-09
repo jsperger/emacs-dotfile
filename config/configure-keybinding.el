@@ -12,6 +12,12 @@
 ;; Keyboard macros:1 ends here
 
 ;; [[file:../its-lit.org::#global-key-binds][Global key binds:1]]
+(with-eval-after-load 'elpaca-manager
+  (general-def 'normal elpaca-manager-mode-map
+    "C-<return>" 'elpaca-ui-browse-package))
+;; Global key binds:1 ends here
+
+;; [[file:../its-lit.org::#global-key-binds][Global key binds:2]]
 ;;;; ========================== General Keybinds ==========================
 (tyrant-def
   "SPC"     '("M-x" . execute-extended-command)
@@ -279,7 +285,7 @@
   "M-k" (defun scroll-other-window-previous-line (&optional arg)
           (interactive "P")
           (scroll-other-window (- (or arg 1)))))
-;; Global key binds:1 ends here
+;; Global key binds:2 ends here
 
 ;; [[file:../its-lit.org::ellama keybindings][ellama keybindings]]
 ;;================================== Ellama ================================
