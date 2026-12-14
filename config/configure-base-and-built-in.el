@@ -252,6 +252,10 @@
           )
   )
 
+(use-package tab-bar
+  :ensure nil
+  :hook (elpaca-after-init . tab-bar-mode))
+
 (use-package winner
   :ensure nil
   :defer t
