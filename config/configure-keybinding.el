@@ -21,7 +21,7 @@
 ;;;; ========================== General Keybinds ==========================
 (tyrant-def
   "SPC"     '("M-x" . execute-extended-command)
-  "TAB"     '("last buffer" . alternate-buffer)
+  "TAB"     '("last buffer" . my--alternate-buffer)
   "RET"     '("Switch" . consult-buffer)
   "!"       '("shell cmd" . shell-command)
   "i"       '("insert" . tempel-insert)
@@ -55,10 +55,10 @@
   "b"       (cons "buffers" (make-sparse-keymap))
   "bb"      'switch-to-buffer
   "bB"      'ibuffer
-  "bd"      'kill-current-buffer
-  "bm"      'switch-to-messages-buffer
-  "bs"      'switch-to-scratch-buffer
-  "bu"      'reopen-killed-buffer
+  "bd"      'my--kill-current-buffer
+  "bm"      'my--switch-to-messages-buffer
+  "bs"      'my--switch-to-scratch-buffer
+  "bu"      'my--reopen-killed-buffer
   "bx"      'kill-buffer-and-window
 
   ;;=================================== code =================================
@@ -73,7 +73,7 @@
   "cP"      'check-parens
   "cr"      'recompile
   "cx"      'kill-compilation
-  "c="      'indent-region-or-buffer
+  "c="      'my--indent-region-or-buffer
 
   ;;================================== elpaca ================================
   "e"       (cons "elpaca" (make-sparse-keymap))
@@ -86,15 +86,15 @@
 
   ;;================================== files =================================
   "f"       (cons "files" (make-sparse-keymap))
-  "fb"      'rename-current-buffer-file
+  "fb"      'my--rename-current-buffer-file
   "fC"      '("copy-file" . write-file)
-  "fD"      'delete-current-buffer-file
+  "fD"      'my--delete-current-buffer-file
   "fe"      'find-library
-                                        ;    "fE"      'sudo-edit
+                                        ;    "fE"      'my--sudo-edit
   "ff"      'find-file
   "fj"      'dired-jump
   "fJ"      'dired-jump-other-window
-  "fo"      'open-file-or-directory-in-external-app
+  "fo"      'my--open-file-or-directory-in-external-app
 ;;  "fr"      'rg
 ;;  "fR"      'rg-menu
   "fs"      'save-buffer
@@ -169,7 +169,7 @@
   "qf"      'delete-frame
   "qq"      'delete-frame
   "qQ"      'save-buffers-kill-emacs
-  "qs"      'server-shutdown
+  "qs"      'my--server-shutdown
   "qS"      'server-save-buffers-kill-terminal
   "qt"      'save-buffers-kill-terminal
 
@@ -243,12 +243,12 @@
 
   ;;================================= windows ================================
   "w"       (cons "windows" (make-sparse-keymap))
-  "w TAB"   'alternate-window
+  "w TAB"   'my--alternate-window
   "w+"      'window-layout-transpose
-  "wb"      'switch-to-minibuffer-window
+  "wb"      'my--switch-to-minibuffer-window
   "wd"      'delete-window
   "wD"      'delete-other-windows
-  "wm"      'toggle-maximize-buffer
+  "wm"      'my--toggle-maximize-buffer
   "wf"      'follow-mode
   ;;    "wg"      'golden-ratio
   "wg"      'zoom-mode
@@ -260,15 +260,15 @@
   "wK"      'evil-window-move-very-top
   "wl"      'evil-window-right
   "wL"      'evil-window-move-far-right
-  "wr"      'rotate-windows-forward
-  "wR"      'rotate-windows-backward
+  "wr"      'my--rotate-windows-forward
+  "wR"      'my--rotate-windows-backward
   "wS"      'split-window-vertically
-  "ws"      'split-window-vertically-and-focus
-  "wt"      'toggle-current-window-dedication
+  "ws"      'my--split-window-vertically-and-focus
+  "wt"      'my--toggle-current-window-dedication
   "wu"      'winner-undo
   "wU"      'winner-redo
   "wV"      'split-window-horizontally
-  "wv"      'split-window-horizontally-and-focus
+  "wv"      'my--split-window-horizontally-and-focus
   "w="      'balance-windows
   "w <left>" 'shrink-window-horizontally
   "w <down>" 'shrink-window

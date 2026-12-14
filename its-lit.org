@@ -927,7 +927,7 @@ Open the package's homepage from the elpaca manager with =C-<return>=.
 ;;;; ========================== General Keybinds ==========================
 (tyrant-def
   "SPC"     '("M-x" . execute-extended-command)
-  "TAB"     '("last buffer" . alternate-buffer)
+  "TAB"     '("last buffer" . my--alternate-buffer)
   "RET"     '("Switch" . consult-buffer)
   "!"       '("shell cmd" . shell-command)
   "i"       '("insert" . tempel-insert)
@@ -961,10 +961,10 @@ Open the package's homepage from the elpaca manager with =C-<return>=.
   "b"       (cons "buffers" (make-sparse-keymap))
   "bb"      'switch-to-buffer
   "bB"      'ibuffer
-  "bd"      'kill-current-buffer
-  "bm"      'switch-to-messages-buffer
-  "bs"      'switch-to-scratch-buffer
-  "bu"      'reopen-killed-buffer
+  "bd"      'my--kill-current-buffer
+  "bm"      'my--switch-to-messages-buffer
+  "bs"      'my--switch-to-scratch-buffer
+  "bu"      'my--reopen-killed-buffer
   "bx"      'kill-buffer-and-window
 
   ;;=================================== code =================================
@@ -979,7 +979,7 @@ Open the package's homepage from the elpaca manager with =C-<return>=.
   "cP"      'check-parens
   "cr"      'recompile
   "cx"      'kill-compilation
-  "c="      'indent-region-or-buffer
+  "c="      'my--indent-region-or-buffer
 
   ;;================================== elpaca ================================
   "e"       (cons "elpaca" (make-sparse-keymap))
@@ -992,15 +992,15 @@ Open the package's homepage from the elpaca manager with =C-<return>=.
 
   ;;================================== files =================================
   "f"       (cons "files" (make-sparse-keymap))
-  "fb"      'rename-current-buffer-file
+  "fb"      'my--rename-current-buffer-file
   "fC"      '("copy-file" . write-file)
-  "fD"      'delete-current-buffer-file
+  "fD"      'my--delete-current-buffer-file
   "fe"      'find-library
-                                        ;    "fE"      'sudo-edit
+                                        ;    "fE"      'my--sudo-edit
   "ff"      'find-file
   "fj"      'dired-jump
   "fJ"      'dired-jump-other-window
-  "fo"      'open-file-or-directory-in-external-app
+  "fo"      'my--open-file-or-directory-in-external-app
 ;;  "fr"      'rg
 ;;  "fR"      'rg-menu
   "fs"      'save-buffer
@@ -1075,7 +1075,7 @@ Open the package's homepage from the elpaca manager with =C-<return>=.
   "qf"      'delete-frame
   "qq"      'delete-frame
   "qQ"      'save-buffers-kill-emacs
-  "qs"      'server-shutdown
+  "qs"      'my--server-shutdown
   "qS"      'server-save-buffers-kill-terminal
   "qt"      'save-buffers-kill-terminal
 
@@ -1149,12 +1149,12 @@ Open the package's homepage from the elpaca manager with =C-<return>=.
 
   ;;================================= windows ================================
   "w"       (cons "windows" (make-sparse-keymap))
-  "w TAB"   'alternate-window
+  "w TAB"   'my--alternate-window
   "w+"      'window-layout-transpose
-  "wb"      'switch-to-minibuffer-window
+  "wb"      'my--switch-to-minibuffer-window
   "wd"      'delete-window
   "wD"      'delete-other-windows
-  "wm"      'toggle-maximize-buffer
+  "wm"      'my--toggle-maximize-buffer
   "wf"      'follow-mode
   ;;    "wg"      'golden-ratio
   "wg"      'zoom-mode
@@ -1166,15 +1166,15 @@ Open the package's homepage from the elpaca manager with =C-<return>=.
   "wK"      'evil-window-move-very-top
   "wl"      'evil-window-right
   "wL"      'evil-window-move-far-right
-  "wr"      'rotate-windows-forward
-  "wR"      'rotate-windows-backward
+  "wr"      'my--rotate-windows-forward
+  "wR"      'my--rotate-windows-backward
   "wS"      'split-window-vertically
-  "ws"      'split-window-vertically-and-focus
-  "wt"      'toggle-current-window-dedication
+  "ws"      'my--split-window-vertically-and-focus
+  "wt"      'my--toggle-current-window-dedication
   "wu"      'winner-undo
   "wU"      'winner-redo
   "wV"      'split-window-horizontally
-  "wv"      'split-window-horizontally-and-focus
+  "wv"      'my--split-window-horizontally-and-focus
   "w="      'balance-windows
   "w <left>" 'shrink-window-horizontally
   "w <down>" 'shrink-window
@@ -7038,7 +7038,7 @@ https://github.com/fregante/GhostText
 ;; File
 ;; ---------------------------------------------------------------------------
 
-(defun rename-current-buffer-file (&optional arg)
+(defun my--rename-current-buffer-file (&optional arg)
   "Rename the current buffer and the file it is visiting.
 If the buffer isn't visiting a file, ask if it should
 be saved to a file, or just renamed.
@@ -7060,7 +7060,7 @@ initialized with the current directory instead of filename."
                  (error "A buffer named '%s' already exists!" new-name))
                 ((string-equal new-name old-filename)
                  (error "Rename failed! Same new and old name")
-                 (rename-current-buffer-file))
+                 (my--rename-current-buffer-file))
                 (t
                  (let ((old-directory (file-name-directory new-name)))
                    (when (and (not (file-exists-p old-directory))
@@ -7116,7 +7116,7 @@ initialized with the current directory instead of filename."
                 ;; ?\a = C-g, ?\e = Esc and C-[
                 ((memq key '(?\a ?\e)) (keyboard-quit))))))))
 
-(defun delete-current-buffer-file ()
+(defun my--delete-current-buffer-file ()
   "Remove file connected to current buffer and kill buffer."
   (interactive)
   (let ((filename (buffer-file-name))
@@ -7132,7 +7132,7 @@ initialized with the current directory instead of filename."
             (message "File deleted: '%s'" filename))
         (message "Canceled: File deletion")))))
 
-(defun sudo-edit (&optional arg)
+(defun my--sudo-edit (&optional arg)
   "Edit file with administrator privileges."
   (interactive "P")
   (require 'tramp)
@@ -7171,7 +7171,7 @@ initialized with the current directory instead of filename."
                             new-hop)))
            new-fname))))))
 
-(defun open-file-in-external-app (file-path)
+(defun my--open-file-in-external-app (file-path)
   "Open FILE-PATH in external application."
   (cond
    (IS-WINDOWS
@@ -7180,18 +7180,18 @@ initialized with the current directory instead of filename."
    (IS-LINUX (let ((process-connection-type nil))
                (start-process "" nil "xdg-open" file-path)))))
 
-(defun open-file-or-directory-in-external-app (arg)
+(defun my--open-file-or-directory-in-external-app (arg)
   "Open current file in external application.
 If the universal prefix argument is used then open the folder
 containing the current file by the default explorer."
   (interactive "P")
   (if arg
-      (open-file-in-external-app (expand-file-name default-directory))
+      (my--open-file-in-external-app (expand-file-name default-directory))
     (let ((file-path (if (derived-mode-p 'dired-mode)
                          (dired-get-file-for-visit)
                        buffer-file-name)))
       (if file-path
-          (open-file-in-external-app file-path)
+          (my--open-file-in-external-app file-path)
         (message "No file associated to this buffer.")))))
 
 
@@ -7200,7 +7200,7 @@ containing the current file by the default explorer."
 ;; ---------------------------------------------------------------------------
 
 ;; from https://gist.github.com/3402786
-(defun toggle-maximize-buffer ()
+(defun my--toggle-maximize-buffer ()
   "Maximize buffer."
   (interactive)
   (save-excursion
@@ -7211,7 +7211,7 @@ containing the current file by the default explorer."
         (window-configuration-to-register ?_)
         (delete-other-windows)))))
 
-(defun indent-region-or-buffer (&optional arg)
+(defun my--indent-region-or-buffer (&optional arg)
   "Indent a region if selected, otherwise the whole buffer.
 if prefix argument ARG is given, `untabify' first."
   (interactive)
@@ -7228,7 +7228,7 @@ if prefix argument ARG is given, `untabify' first."
         (indent-region (point-min) (point-max))
         (message "Indented buffer.")))))
 
-(defun switch-to-scratch-buffer (&optional arg)
+(defun my--switch-to-scratch-buffer (&optional arg)
   "Switch to the `*scratch*' buffer, creating it first if needed.
 if prefix argument ARG is given, switch to it in an other, possibly new window."
   (interactive "P")
@@ -7236,7 +7236,7 @@ if prefix argument ARG is given, switch to it in an other, possibly new window."
       (switch-to-buffer-other-window (get-buffer-create "*scratch*"))
     (switch-to-buffer (get-buffer-create "*scratch*"))))
 
-(defun switch-to-messages-buffer (&optional arg)
+(defun my--switch-to-messages-buffer (&optional arg)
   "Switch to the `*Messages*' buffer in an other window.
 if prefix argument ARG is given, switch to it directly."
   (interactive "P")
@@ -7246,7 +7246,7 @@ if prefix argument ARG is given, switch to it directly."
         (switch-to-buffer (current-buffer))
       (switch-to-buffer-other-window (current-buffer)))))
 
-(defun switch-to-minibuffer-window ()
+(defun my--switch-to-minibuffer-window ()
   "Switch to minibuffer window (if active)."
   (interactive)
   (when (active-minibuffer-window)
@@ -7255,21 +7255,21 @@ if prefix argument ARG is given, switch to it directly."
 (defvar killed-buffer-list nil
   "List of recently killed buffers.")
 
-(defun add-buffer-to-killed-list ()
+(defun my--add-buffer-to-killed-list ()
   "If buffer is associated with a file name, add that file
 to the `killed-buffer-list' when killing the buffer."
   (when buffer-file-name
     (push buffer-file-name killed-buffer-list)))
-(add-hook 'kill-buffer-hook #'add-buffer-to-killed-list)
+(add-hook 'kill-buffer-hook #'my--add-buffer-to-killed-list)
 
-(defun reopen-killed-buffer ()
+(defun my--reopen-killed-buffer ()
   "Reopen the most recently killed file buffer, if one exists."
   (interactive)
   (when killed-buffer-list
     (find-file (pop killed-buffer-list))))
 
 ;; our own implementation of kill-this-buffer from menu-bar.el
-(defun kill-current-buffer (&optional arg)
+(defun my--kill-current-buffer (&optional arg)
   "Kill the current buffer.
 If the universal prefix argument is used then kill also the window."
   (interactive "P")
@@ -7279,7 +7279,7 @@ If the universal prefix argument is used then kill also the window."
         (kill-buffer-and-window)
       (kill-buffer))))
 
-(defun alternate-buffer (&optional window)
+(defun my--alternate-buffer (&optional window)
   "Switch back and forth between current and last buffer in the current WINDOW."
   (interactive)
   (cl-destructuring-bind (buf start pos)
@@ -7299,7 +7299,7 @@ If the universal prefix argument is used then kill also the window."
 
 ;; originally from magnars and modified by ffevotte for dedicated windows
 ;; support, it has quite diverged by now
-(defun rotate-windows-forward (count)
+(defun my--rotate-windows-forward (count)
   "Rotate each window forwards.
 A negative prefix argument rotates each window backwards.
 Dedicated (locked) windows are left untouched."
@@ -7315,14 +7315,14 @@ Dedicated (locked) windows are left untouched."
          (elt states i)
          (elt non-dedicated-windows (% (+ step i) num-windows)))))))
 
-(defun rotate-windows-backward (count)
+(defun my--rotate-windows-backward (count)
   "Rotate each window backwards.
 Dedicated (locked) windows are left untouched."
   (interactive "p")
-  (rotate-windows-forward (* -1 count)))
+  (my--rotate-windows-forward (* -1 count)))
 
 ;; from http://dfan.org/blog/2009/02/19/emacs-dedicated-windows/
-(defun toggle-current-window-dedication ()
+(defun my--toggle-current-window-dedication ()
   "Toggle dedication state of a window. Commands that change the buffer that a
 window is displaying will not typically change the buffer displayed by
 a dedicated window."
@@ -7335,19 +7335,19 @@ a dedicated window."
              (buffer-name))))
 
 ;; from https://gist.github.com/timcharper/493269
-(defun split-window-vertically-and-focus ()
+(defun my--split-window-vertically-and-focus ()
   "Split the window vertically and focus the new window."
   (interactive)
   (split-window-vertically)
   (windmove-down))
 
-(defun split-window-horizontally-and-focus ()
+(defun my--split-window-horizontally-and-focus ()
   "Split the window horizontally and focus the new window."
   (interactive)
   (split-window-horizontally)
   (windmove-right))
 
-(defun alternate-window ()
+(defun my--alternate-window ()
   "Switch back and forth between current and last window in the current frame."
   (interactive)
   (let (;; switch to first window previously shown in this frame
@@ -7361,7 +7361,7 @@ a dedicated window."
 ;; ---------------------------------------------------------------------------
 
 ;; define function to shutdown emacs server instance
-(defun server-shutdown ()
+(defun my--server-shutdown ()
   "Save buffers, Quit, and Shutdown (kill) server"
   (interactive)
   (save-some-buffers)
@@ -7372,13 +7372,13 @@ a dedicated window."
 ;; Misc
 ;; ---------------------------------------------------------------------------
 
-(defun echo (msg &rest args)
+(defun my--echo (msg &rest args)
   "Display MSG in echo-area without logging it in *Messages* buffer."
   (interactive)
   (let ((message-log-max nil))
     (apply 'message msg args)))
 
-(defun ns-switch-back-to-previous-application ()
+(defun my--ns-switch-back-to-previous-application ()
   "Switch back to previous application on macOS."
   (interactive)
   (do-applescript
@@ -7391,9 +7391,9 @@ a dedicated window."
       "  end tell"
       "end tell")
     "\n")))
-(defalias #'mac-switch-back-to-previous-application #'ns-switch-back-to-previous-application)
+(defalias #'my--mac-switch-back-to-previous-application #'my--ns-switch-back-to-previous-application)
 
-(defun set-file-executable ()
+(defun my--set-file-executable ()
   "Add executable permissions on current file."
   (interactive)
   (when (buffer-file-name)
