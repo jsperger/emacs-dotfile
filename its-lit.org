@@ -411,7 +411,7 @@ Note that you can customize org-babel-noweb-wrap-start and org-babel-noweb-wrap-
 
 #+begin_src emacs-lisp :tangle no :eval no
 ;; function
-(defun my-ensure-lexical-binding-cookie()
+(defun my--ensure-lexical-binding-cookie()
   (goto-char(point-min)) ;; beginning of tangled code
   (insert ";; -*- coding: utf-8; lexical-binding: t -*-")
   (newline)
@@ -421,7 +421,7 @@ Note that you can customize org-babel-noweb-wrap-start and org-babel-noweb-wrap-
     (kill-buffer) nil)
 
  ;; Adding the hook
-(add-hook 'org-babel-post-tangle-hook #'my-ensure-lexical-binding-cookie)
+(add-hook 'org-babel-post-tangle-hook #'my--ensure-lexical-binding-cookie)
 
 #+end_src
 
@@ -3669,7 +3669,7 @@ which doesn't play nicely with my hook to disable themes on loading a new one.
   :disabled
   :config
 ;; author recommended command wrapped up in a defun
-  (defun evenok-load-theme ()
+  (defun my--evenok-load-theme ()
     "Load evenok theme after loading unspecified to reset themeing."
     (interactive)
     (mapcar #'load-theme
@@ -3679,7 +3679,7 @@ which doesn't play nicely with my hook to disable themes on loading a new one.
          ))
     )
 ;; idiomatic alternative (only unloads top theme, mapcar for all)  
-    (defun evenok-idiomatic-load-theme ()
+    (defun my--evenok-idiomatic-load-theme ()
     "Disable the current theme and load the evenok theme."
     (interactive)
     (disable-theme (car custom-enabled-themes))
@@ -4032,7 +4032,7 @@ Font waterfall and size viewer from within emacs.
 (use-package embark
   ;; :init
   ;; (with-eval-after-load 'avy
-  ;;   (defun avy-action-embark (pt)
+  ;;   (defun my--avy-action-embark (pt)
   ;;     (unwind-protect
   ;;         (save-excursion
   ;;           (goto-char pt)
@@ -4040,10 +4040,10 @@ Font waterfall and size viewer from within emacs.
   ;;       (select-window
   ;;        (cdr (ring-ref avy-ring 0))))
   ;;     t)
-  ;;   (setf (alist-get ?. avy-dispatch-alist) 'avy-action-embark))
+  ;;   (setf (alist-get ?. avy-dispatch-alist) 'my--avy-action-embark))
   ;; :config
   ;; (with-eval-after-load 'vertico
-  ;;   (defun embark-vertico-indicator ()
+  ;;   (defun my--embark-vertico-indicator ()
   ;;     (let ((fr face-remapping-alist))
   ;;       (lambda (&optional keymap _targets prefix)
   ;;         (when (bound-and-true-p vertico--input)
@@ -4052,9 +4052,9 @@ Font waterfall and size viewer from within emacs.
   ;;                           (cons '(vertico-current . embark-target) fr)
   ;;                         fr))))))
 
-  ;;   (add-to-list 'embark-indicators #'embark-vertico-indicator))
+  ;;   (add-to-list 'embark-indicators #'my--embark-vertico-indicator))
   :config
-  (defun bibtex-key-embark ()
+  (defun my--bibtex-key-embark ()
   (save-excursion
     (bibtex-beginning-of-entry)
     (when (looking-at bibtex-entry-maybe-empty-head)
@@ -4669,7 +4669,7 @@ The vertico recipe has been updated to include the extensions folder so I don't 
   (eaf-browser-enable-adblocker t)
   (browse-url-browser-function 'eaf-open-browser)
   :config
-  (defalias 'browse-web #'eaf-open-browser)
+  (defalias 'my--browse-web #'eaf-open-browser)
   ) 
 
 ;; Local Variables:
@@ -5530,11 +5530,11 @@ The elpaca recipe needs to be modified to generate =symbols.eld=
 
 (use-package eglot
 	:disabled
-;  :commands expand-absolute-name
+;  :commands my--expand-absolute-name
   :init
   (setq read-process-output-max (* 1024 1024))
 
-  ;; (defun expand-absolute-name (name)
+  ;; (defun my--expand-absolute-name (name)
   ;;   (if (file-name-absolute-p name)
   ;;       (tramp-file-local-name
   ;;        (expand-file-name
@@ -6902,7 +6902,7 @@ with notably nonfunctioning pieces.
   :after citar embark
   :config
   (citar-embark-mode)
-  (defun citar-setup-capf ()
+  (defun my--citar-setup-capf ()
   "add `citar-capf' to `completion-at-point-functions'"
   (add-to-list 'completion-at-point-functions #'citar-capf))
 
@@ -6978,9 +6978,9 @@ https://github.com/fregante/GhostText
 (use-package pandoc-mode
 	:disabled
   :hook (pandoc-mode . pandoc-load-default-settings)
-  :commands pandoc
+  :commands my--pandoc
   :config
-  (defun pandoc ()
+  (defun my--pandoc ()
   "Start pandoc for the buffer and open the menu"
   (interactive)
   (if (not (bound-and-true-p pandoc-mode)) (pandoc-mode))
