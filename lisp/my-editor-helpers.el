@@ -12,6 +12,11 @@ its `compat' dependency to `load-path' first."
   (unless (ghostel--download-module default-directory)
     (error "ghostel: module download failed")))
 
+(elpaca-defscript my--pdf-tools-build-epdfinfo (:type system :dir source)
+  "Build pdf-tools' epdfinfo server and install it in E's build directory.
+Skips installing system dependencies (autobuild's -D flag)."
+  ("server/autobuild" "-i" ,(elpaca<-build-dir e) "-D"))
+
 (defun my--helpful-reuse-window (buffer-or-name)
   "Switch to helpful BUFFER-OR-NAME.
 

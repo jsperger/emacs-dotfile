@@ -5880,20 +5880,28 @@ See also: [[Nerd icons]]
 :MODIFIED_WITH_EMACS: GNU Emacs 31.0.50
 :END:
 
-*** TODO Fix pdf-tools post-build command
+*** DONE Fix pdf-tools post-build command
 :PROPERTIES:
-:LAST_MODIFIED: [2026-03-23 Mon 15:33]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.50
+:LAST_MODIFIED: [2026-12-14 Mon 01:18]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: fix-pdf-tools-post-build-command
 :END:
 ~Figure out why the post-build command stopped working. Needed to delete the package, reinstall it, and manually run pdf-tools-install~
 https://github.com/progfolio/elpaca/releases/tag/v0.1.0
 TODO: replace deprecated =:post-build= command with =:build= but first check if it's necessary
 
+Done: it is necessary, since =elpaca-build-link= deletes the build directory
+(and =epdfinfo= with it) on every rebuild/update. The recipe now adds
+=my--pdf-tools-build-epdfinfo= (in =my-editor-helpers.el=) after
+=elpaca-build-link=. It runs =server/autobuild -i BUILD-DIR -D= directly,
+because =pdf-tools-install= builds asynchronously in a compilation buffer.
+=-D= skips installing system dependencies, so poppler and friends need to be
+installed already (e.g. via Homebrew).
+
 *** Reading package declarations
 :PROPERTIES:
 :CUSTOM_ID: reading-package-declarations
-:LAST_MODIFIED: [2026-12-09 Wed 19:13]
+:LAST_MODIFIED: [2026-12-14 Mon 01:18]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 #+begin_src emacs-lisp :tangle config/setup-reading.el
@@ -5914,7 +5922,7 @@ TODO: replace deprecated =:post-build= command with =:build= but first check if 
 
 (use-package pdf-tools
   :disabled
-;;  :ensure (:post-build (pdf-tools-install))
+  :ensure (:build (:after elpaca-build-link my--pdf-tools-build-epdfinfo))
   :mode ("\\.pdf\\'" . pdf-view-mode)
   :hook (pdf-view-mode . (lambda () (visual-fill-column-mode -1)))
   :init
@@ -7521,7 +7529,7 @@ the unwritable tidbits."
 ** my-editor-helpers.el
 :PROPERTIES:
 :CUSTOM_ID: my-editor-helpersel
-:LAST_MODIFIED: [2026-12-14 Mon 01:05]
+:LAST_MODIFIED: [2026-12-14 Mon 01:18]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 #+begin_src emacs-lisp :tangle lisp/my-editor-helpers.el
@@ -7538,6 +7546,11 @@ its `compat' dependency to `load-path' first."
   (require 'ghostel-module-install)
   (unless (ghostel--download-module default-directory)
     (error "ghostel: module download failed")))
+
+(elpaca-defscript my--pdf-tools-build-epdfinfo (:type system :dir source)
+  "Build pdf-tools' epdfinfo server and install it in E's build directory.
+Skips installing system dependencies (autobuild's -D flag)."
+  ("server/autobuild" "-i" ,(elpaca<-build-dir e) "-D"))
 
 (defun my--helpful-reuse-window (buffer-or-name)
   "Switch to helpful BUFFER-OR-NAME.

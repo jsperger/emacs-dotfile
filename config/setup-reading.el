@@ -15,7 +15,7 @@
 
 (use-package pdf-tools
   :disabled
-;;  :ensure (:post-build (pdf-tools-install))
+  :ensure (:build (:after elpaca-build-link my--pdf-tools-build-epdfinfo))
   :mode ("\\.pdf\\'" . pdf-view-mode)
   :hook (pdf-view-mode . (lambda () (visual-fill-column-mode -1)))
   :init
