@@ -1,6 +1,6 @@
 ;;; my-org-helpers.el --- Helper functions for org-mode -*- lexical-binding: t -*-
 
-(defun my/org-toggle-hidden-emphasis-markers ()
+(defun my--org-toggle-hidden-emphasis-markers ()
   "Toggle whether markup should be hidden in 'org-mode'."
   (interactive)
   (if org-hide-emphasis-markers
@@ -10,7 +10,7 @@
   (font-lock-update)
   )
 
-(defun my/org-import-directory-as-tangled-blocks (dir-name)
+(defun my--org-import-directory-as-tangled-blocks (dir-name)
   "Import all .el files from a specified directory into Org source blocks.
 The target directory DIR-NAME is relative to `user-emacs-directory`.
 The generated blocks are inserted into the current buffer. Each
@@ -33,7 +33,7 @@ corresponding ':tangle' header argument."
           (unless (string-suffix-p "\n" file-contents)
             (insert "\n"))
           (insert "#+end_src\n\n"))))))
-(defun my/org-update-subtree-modification-info ()
+(defun my--org-update-subtree-modification-info ()
   "Update modification info in the current subtree's properties.
 Sets 'LAST_MODIFIED' timestamp and 'MODIFIED_WITH_EMACS' version.
 Intended for `before-save-hook` in an Org mode buffer."
@@ -51,7 +51,7 @@ Intended for `before-save-hook` in an Org mode buffer."
  )
 
 ;; source: http://yummymelon.com/devnull/import-markdown-to-org-with-the-clipboard-in-emacs.html
-(defun my/yank-markdown-as-org ()
+(defun my--yank-markdown-as-org ()
   "Yank Markdown text as Org.
 
 This command will convert Markdown text in the top of the `kill-ring'

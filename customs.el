@@ -49,10 +49,10 @@
  '(package-enable-at-startup nil)
  '(package-native-compile t)
  '(safe-local-variable-values
-   '((eval add-hook 'before-save-hook #'my/org-update-subtree-modification-info nil
+   '((eval add-hook 'before-save-hook #'my--org-update-subtree-modification-info nil
            t)
      (eval auto-fill-mode t)
-     (eval add-hook 'before-save-hook #'my/org-update-subtree-modification-info)
+     (eval add-hook 'before-save-hook #'my--org-update-subtree-modification-info)
      (eval add-hook 'before-save-hook #'org-make-toc nil t)
      (jinx-local-words . "engine-specific model-specific")
      (org-list-indent-offset . 2) (TeX-master . t)))
