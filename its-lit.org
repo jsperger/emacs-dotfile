@@ -5904,7 +5904,7 @@ TODO: replace deprecated =:post-build= command with =:build= but first check if 
 *** Reading package declarations
 :PROPERTIES:
 :CUSTOM_ID: reading-package-declarations
-:LAST_MODIFIED: [2026-12-09 Wed 17:39]
+:LAST_MODIFIED: [2026-12-09 Wed 19:13]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 #+begin_src emacs-lisp :tangle config/setup-reading.el
@@ -5946,6 +5946,11 @@ TODO: replace deprecated =:post-build= command with =:build= but first check if 
           emureader-shrink-factor .9
           )
   )
+
+(use-package focus
+  :config
+  (add-to-list 'focus-mode-to-thing '(python-mode . paragraph))
+  (add-to-list 'focus-mode-to-thing '(emureader-mode . paragraph))
   )
 
 ;; Structure and Interpretation of Computer Programs as info file

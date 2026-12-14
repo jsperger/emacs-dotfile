@@ -37,6 +37,10 @@
           )
   )
 
+(use-package focus
+  :config
+  (add-to-list 'focus-mode-to-thing '(python-mode . paragraph))
+  (add-to-list 'focus-mode-to-thing '(emureader-mode . paragraph))
   )
 
 ;; Structure and Interpretation of Computer Programs as info file
