@@ -65,6 +65,22 @@
               )
    )
 
+  ;; Every buffer from every frame/tab ignoring `consult-buffer-list-function'
+  (defvar my-consult-source-all-buffer
+    `( :name     "All Buffer"
+       :narrow   ?a
+       :hidden   t
+       :category buffer
+       :face     consult-buffer
+       :history  buffer-name-history
+       :state    ,#'consult--buffer-state
+       :items
+       ,(lambda () (consult--buffer-query :sort 'visibility
+                                          :as #'consult--buffer-pair
+                                          :buffer-list t)))
+    "All buffers source for `consult-buffer', hidden behind narrow key a.")
+  (add-to-list 'consult-buffer-sources 'my-consult-source-all-buffer 'append)
+
   :general
   ([remap switch-to-buffer]    'consult-buffer
    [remap goto-line]           'consult-goto-line
