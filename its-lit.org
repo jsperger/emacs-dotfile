@@ -1945,7 +1945,7 @@ Don't know if this is still the case but for a spell the emacs package wouldn't 
 #+end_src
 **** Terminal configuration
 :PROPERTIES:
-:LAST_MODIFIED: [2026-11-26 Thu 01:02]
+:LAST_MODIFIED: [2026-12-14 Mon 01:11]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: terminal-configuration
 :END:
@@ -1956,8 +1956,17 @@ system), but elpaca would hang and then error without this set. Manually
 downloading =M-x ghostel-download-module= or compiling =M-x
 ghostel-module-compile= the ghostel module is then required. 
 
+To avoid doing that by hand, the recipe's =:build= adds
+=my--ghostel-download-module= (defined in =my-editor-helpers.el=) after
+=elpaca-build-link=. That step only runs when elpaca actually builds the package
+(install, rebuild, update), which is also when =elpaca-build-link= wipes the
+build directory, module included. It doesn't run on normal startup. The
+=ghostel-module-auto-install= option installs on first interactive use, while I
+wanted it to be part of package installation. 
+
 #+begin_src emacs-lisp
 (use-package ghostel
+  :ensure (:build (:after elpaca-build-link my--ghostel-download-module))
   :init (setq ghostel-module-auto-install nil)
   :general (tyrant-def "av" 'ghostel
              "aV" 'ghostel-other
@@ -7512,11 +7521,23 @@ the unwritable tidbits."
 ** my-editor-helpers.el
 :PROPERTIES:
 :CUSTOM_ID: my-editor-helpersel
-:LAST_MODIFIED: [2025-07-18 Fri 21:39]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.50
+:LAST_MODIFIED: [2026-12-14 Mon 01:05]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 #+begin_src emacs-lisp :tangle lisp/my-editor-helpers.el
 ;;; my-editor-helpers.el --- Helper functions for editor -*- lexical-binding: t -*-
+
+(eval-when-compile (require 'elpaca))
+
+(elpaca-defscript my--ghostel-download-module (:type elisp :dir build)
+  "Download ghostel's pre-built native module into E's build directory.
+Runs in an `emacs -Q --batch' subprocess, so add ghostel's build dir and
+its `compat' dependency to `load-path' first."
+  (add-to-list 'load-path ,(file-name-directory (locate-library "compat")))
+  (add-to-list 'load-path default-directory)
+  (require 'ghostel-module-install)
+  (unless (ghostel--download-module default-directory)
+    (error "ghostel: module download failed")))
 
 (defun my--helpful-reuse-window (buffer-or-name)
   "Switch to helpful BUFFER-OR-NAME.

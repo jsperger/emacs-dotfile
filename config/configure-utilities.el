@@ -91,6 +91,7 @@
 
 ;; [[file:../its-lit.org::#terminal-configuration][Terminal configuration:1]]
 (use-package ghostel
+  :ensure (:build (:after elpaca-build-link my--ghostel-download-module))
   :init (setq ghostel-module-auto-install nil)
   :general (tyrant-def "av" 'ghostel
              "aV" 'ghostel-other

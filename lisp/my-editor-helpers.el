@@ -1,5 +1,17 @@
 ;;; my-editor-helpers.el --- Helper functions for editor -*- lexical-binding: t -*-
 
+(eval-when-compile (require 'elpaca))
+
+(elpaca-defscript my--ghostel-download-module (:type elisp :dir build)
+  "Download ghostel's pre-built native module into E's build directory.
+Runs in an `emacs -Q --batch' subprocess, so add ghostel's build dir and
+its `compat' dependency to `load-path' first."
+  (add-to-list 'load-path ,(file-name-directory (locate-library "compat")))
+  (add-to-list 'load-path default-directory)
+  (require 'ghostel-module-install)
+  (unless (ghostel--download-module default-directory)
+    (error "ghostel: module download failed")))
+
 (defun my--helpful-reuse-window (buffer-or-name)
   "Switch to helpful BUFFER-OR-NAME.
 
