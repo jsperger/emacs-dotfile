@@ -55,5 +55,16 @@ stays on current"
       (unrecord-window-buffer w2 b2)))
   (when follow-focus-p (winum-select-window-by-number windownum)))
 
+(defun my--copy-buffer-path-absolute ()
+  "Copy the current buffer's file path to the kill ring and clipboard.
+If the buffer isn't visiting a file, copy the empty string instead, so a
+later paste doesn't insert stale clipboard contents."
+  (interactive)
+  (let ((path (buffer-file-name)))
+    (kill-new (or path ""))
+    (if path
+        (message "Copied: %s" path)
+      (message "No file in this buffer; clipboard cleared"))))
+
 (provide 'my-editor-helpers)
 ;;; my-editor-helpers.el ends here

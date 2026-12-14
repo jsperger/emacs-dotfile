@@ -909,7 +909,7 @@ Recommended reading: [[https://www.masteringemacs.org/article/keyboard-macros-ar
 *** Global key binds
 :PROPERTIES:
 :CUSTOM_ID: global-key-binds
-:LAST_MODIFIED: [2026-12-09 Wed 17:43]
+:LAST_MODIFIED: [2026-12-14 Mon 03:06]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 I need to move most of these out of here and put them in the relavent package
@@ -963,6 +963,7 @@ Open the package's homepage from the elpaca manager with =C-<return>=.
   "bB"      'ibuffer
   "bd"      'my--kill-current-buffer
   "bm"      'my--switch-to-messages-buffer
+  "bp"      'my--copy-buffer-path-absolute
   "bs"      'my--switch-to-scratch-buffer
   "bu"      'my--reopen-killed-buffer
   "bx"      'kill-buffer-and-window
@@ -7530,7 +7531,7 @@ the unwritable tidbits."
 ** my-editor-helpers.el
 :PROPERTIES:
 :CUSTOM_ID: my-editor-helpersel
-:LAST_MODIFIED: [2026-12-14 Mon 01:18]
+:LAST_MODIFIED: [2026-12-14 Mon 02:53]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 #+begin_src emacs-lisp :tangle lisp/my-editor-helpers.el
@@ -7590,6 +7591,17 @@ stays on current"
       (unrecord-window-buffer w1 b1)
       (unrecord-window-buffer w2 b2)))
   (when follow-focus-p (winum-select-window-by-number windownum)))
+
+(defun my--copy-buffer-path-absolute ()
+  "Copy the current buffer's file path to the kill ring and clipboard.
+If the buffer isn't visiting a file, copy the empty string instead, so a
+later paste doesn't insert stale clipboard contents."
+  (interactive)
+  (let ((path (buffer-file-name)))
+    (kill-new (or path ""))
+    (if path
+        (message "Copied: %s" path)
+      (message "No file in this buffer; clipboard cleared"))))
 
 (provide 'my-editor-helpers)
 ;;; my-editor-helpers.el ends here
