@@ -78,8 +78,26 @@ first:
   **compiled.** Each file ends with `(provide 'my-NAME)` and files are named with
   a `my-` prefix.
 
-When a section defines a helper function used by a `use-package` block, the
-`defun` typically should live in a `lisp/my-*.el` file and then `require`d in the `use-package` block. Judgment can be used to keep short helpers defined in the `use-package` declaration itself. 
+### Where helper functions go
+
+By default, put a `defun` in a `lisp/my-*.el` library. Helpers that don't
+depend on any package go in the matching general library (for example,
+editor commands in `lisp/my-editor-helpers.el`).
+
+Define a helper inside the `use-package` block it supports only when both
+of these are true:
+
+1. **It only makes sense with that package.** This is the main test:
+   disabling the package should also stop the helper from being defined.
+2. **It's short.** A few lines, not a small library.
+
+A helper that passes test 1 but is long goes in its own `lisp/my-*.el`
+file, `require`d from the package's `use-package` block. It's then still
+loaded only when the package is enabled.
+
+Code in `config/` isn't byte-compiled. If a short package-specific helper
+runs often (in a frequent hook, on every command, or in a loop), put it in
+a `lisp/` file anyway.
 
 ### Naming
 
