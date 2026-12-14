@@ -191,17 +191,7 @@
 (use-package newcomment
   :ensure nil
   :defer t
-  :commands my--comment-or-uncomment
-  :config
-  (defun my--comment-or-uncomment (n)
-    (interactive "*p")
-    (if (or (region-active-p)
-            (save-excursion
-              (beginning-of-line)
-              (looking-at "\\s-*$")))
-        (call-interactively 'comment-dwim)
-      (comment-or-uncomment-region
-       (line-beginning-position) (line-end-position n)))))
+)
 
 (use-package project
   :ensure nil

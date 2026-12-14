@@ -1645,8 +1645,8 @@ I really need to learn how to use =ediff= properly
 
 *** Built-in package configuration that were in a separate file for some reason
 :PROPERTIES:
-:LAST_MODIFIED: [2026-11-04 Wed 11:30]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.1
+:LAST_MODIFIED: [2026-12-13 Sun 23:45]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: built-in-package-configuration-that-were-in-a-separate-file-for-some-reason
 :END:
 
@@ -1667,17 +1667,7 @@ I really need to learn how to use =ediff= properly
 (use-package newcomment
   :ensure nil
   :defer t
-  :commands my--comment-or-uncomment
-  :config
-  (defun my--comment-or-uncomment (n)
-    (interactive "*p")
-    (if (or (region-active-p)
-            (save-excursion
-              (beginning-of-line)
-              (looking-at "\\s-*$")))
-        (call-interactively 'comment-dwim)
-      (comment-or-uncomment-region
-       (line-beginning-position) (line-end-position n)))))
+)
 
 (use-package project
   :ensure nil
