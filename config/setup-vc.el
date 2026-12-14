@@ -24,9 +24,9 @@
         magit-wip-mode t
         )
 
-  (advice-add 'magit-blame-addition           :after #'org-reveal-advice)
-  (advice-add 'magit-diff-visit-file          :after #'org-reveal-advice)
-  (advice-add 'magit-diff-visit-worktree-file :after #'org-reveal-advice)
+  (advice-add 'magit-blame-addition           :after #'my--org-reveal-advice)
+  (advice-add 'magit-diff-visit-file          :after #'my--org-reveal-advice)
+  (advice-add 'magit-diff-visit-worktree-file :after #'my--org-reveal-advice)
 
   :general
   (tyrant-def "g" (cons "git" (make-sparse-keymap))
@@ -92,9 +92,9 @@
   (tyrant-def
     "gL"  (cons "links" (make-sparse-keymap))
     "gLc" 'git-link-commit
-    "gLC" 'git-link-commit-copy-url-only
+    "gLC" 'my--git-link-commit-copy-url-only
     "gLl" 'git-link
-    "gLL" 'git-link-copy-url-only
+    "gLL" 'my--git-link-copy-url-only
     "gLh" 'git-link-homepage)
   )
 
