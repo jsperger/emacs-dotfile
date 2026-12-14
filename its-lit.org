@@ -4952,8 +4952,8 @@ TODO: Prune evil config, seems like it has a lot of accumulated cruft.
         evil-motion-state-cursor  '("plum3" box))
 
   (evil-set-undo-system 'undo-redo)
-  (define-key evil-inner-text-objects-map "P" 'evil-pasted)
-  (define-key evil-inner-text-objects-map "g" 'evil-inner-buffer)
+  (define-key evil-inner-text-objects-map "P" 'my--evil-pasted)
+  (define-key evil-inner-text-objects-map "g" 'my--evil-inner-buffer)
 
   (eldoc-add-command #'evil-normal-state
                      #'evil-insert
@@ -4961,15 +4961,15 @@ TODO: Prune evil config, seems like it has a lot of accumulated cruft.
                      #'evil-delete
                      #'evil-replace)
  (progn
-    (evil-define-text-object evil-pasted (count &rest args)
+    (evil-define-text-object my--evil-pasted (count &rest args)
       (list (save-excursion (evil-goto-mark ?\[) (point))
             (save-excursion (evil-goto-mark ?\]) (1+ (point)))))
-    (define-key evil-inner-text-objects-map "P" 'evil-pasted)
+    (define-key evil-inner-text-objects-map "P" 'my--evil-pasted)
 
     ;; define text-object for entire buffer
-    (evil-define-text-object evil-inner-buffer (count &optional beg end type)
+    (evil-define-text-object my--evil-inner-buffer (count &optional beg end type)
       (list (point-min) (point-max)))
-    (define-key evil-inner-text-objects-map "g" 'evil-inner-buffer))
+    (define-key evil-inner-text-objects-map "g" 'my--evil-inner-buffer))
 
   (add-hook 'evil-normal-state-exit-hook #'evil-ex-nohighlight)
 :general
