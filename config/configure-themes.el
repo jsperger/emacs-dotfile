@@ -244,12 +244,12 @@
 ;; Nerd icons:1 ends here
 
 ;; [[file:../its-lit.org::#theme-advice-and-hooks][Theme advice and hooks:1]]
-(advice-add 'load-theme :after #'load-theme@run-hooks)
-(advice-add 'load-theme :before #'load-theme@theme-dont-propagate)
+(advice-add 'load-theme :after #'my--load-theme@run-hooks)
+(advice-add 'load-theme :before #'my--load-theme@theme-dont-propagate)
 
-;; (add-hook 'after-load-theme-hook #'bolder-faces)
-;; (add-hook 'after-load-theme-hook #'unscale-outlines)
-(add-hook 'after-load-theme-hook #'my-disable-flymake-underline)
+;; (add-hook 'after-load-theme-hook #'my--bolder-faces)
+;; (add-hook 'after-load-theme-hook #'my--unscale-outlines)
+(add-hook 'after-load-theme-hook #'my--disable-flymake-underline)
 ;; Theme advice and hooks:1 ends here
 
 ;; [[file:../its-lit.org::#theme-lisp-footer][Theme lisp footer:1]]

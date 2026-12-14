@@ -3,24 +3,24 @@
 (defvar after-load-theme-hook nil
   "Hook run after a color theme is loaded using `load-theme'.")
 
-(defun load-theme@run-hooks (&rest _)
+(defun my--load-theme@run-hooks (&rest _)
   "Run `after-load-theme-hook'."
   (run-hooks 'after-load-theme-hook))
 
-(defun load-theme@theme-dont-propagate (&rest _)
+(defun my--load-theme@theme-dont-propagate (&rest _)
   "Discard all themes before loading new."
   (mapc #'disable-theme custom-enabled-themes))
 
-(defun bolder-faces ()
+(defun my--bolder-faces ()
   (set-face-attribute 'font-lock-function-name-face nil :weight 'semi-bold)
   (set-face-attribute 'font-lock-keyword-face nil :weight 'semi-bold))
 
-(defun unscale-outlines ()
+(defun my--unscale-outlines ()
   (dolist (outline-number (number-sequence 1 8))
     (let ((outline (intern (format "outline-%d" outline-number))))
       (set-face-attribute outline nil :height 1.0))))
 
-(defun my-disable-flymake-underline ()
+(defun my--disable-flymake-underline ()
   "Disable underlining for Flymake faces while keeping theme colors."
   (custom-set-faces
    `(flymake-error ((t (:underline nil :inherit default))))
