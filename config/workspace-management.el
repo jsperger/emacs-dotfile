@@ -6,7 +6,9 @@
   :commands (tabspaces-switch-or-create-workspace
              tabspaces-open-or-create-project-and-workspace)
   :custom
-  (tabspaces-use-filtered-buffers-as-default t)
+  ;; Leave nil: consult-buffer is isolated via `consult-buffer-list-function',
+  ;; and t would clobber the global switch-to-buffer -> consult-buffer remap.
+  (tabspaces-use-filtered-buffers-as-default nil)
   (tabspaces-default-tab "Default")
   (tabspaces-remove-to-default t)
   (tabspaces-include-buffers '("*scratch*"))
@@ -17,13 +19,11 @@
   (tabspaces-session-auto-restore nil)
   (tab-bar-new-tab-choice "*scratch*")
 	:config
-	;; Filter Buffers for Consult-Buffer
-	(with-eval-after-load 'consult
-		;; hide full buffer list (still available with "b" prefix)
-		(consult-customize consult--source-buffer :hidden t :default nil)
-		;; set consult-workspace buffer list
-		(add-to-list 'consult-buffer-sources 'consult--source-workspace)
-		)
+	;; Isolate consult by workspace/tab; narrow with "o" for other tabs.
+	(defun my--consult-tabspaces ()
+		"Isolate consult's buffer list only while tabspaces is active."
+		(setq consult-buffer-list-function
+					(if tabspaces-mode #'tabspaces-local-buffer-list #'buffer-list)))
 
 	(add-hook 'tabspaces-mode-hook #'my--consult-tabspaces)
 	(setopt tabspaces-session-project-session-store "~/.emacs.d/var/tabspaces-sessions/")
