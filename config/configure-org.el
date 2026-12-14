@@ -222,8 +222,8 @@
                  :repo "lillenne/org-todoist"
                  :branch "main"
                  )
-  :init  (setq org-todoist-api-token (my/get-authinfo-token "api.todoist.com"))
-  :config (setopt org-todoist-api-token (my/get-authinfo-token "api.todoist.com"))
+  :init  (setq org-todoist-api-token (my--get-authinfo-token "api.todoist.com"))
+  :config (setopt org-todoist-api-token (my--get-authinfo-token "api.todoist.com"))
   :general (tyrant-def "aT" 'org-todoist-dispatch)
   )
 ;; org-todoist:1 ends here

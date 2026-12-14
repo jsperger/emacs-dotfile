@@ -1,15 +1,15 @@
 ;;; my-core-helpers.el --- Helper functions for core config -*- lexical-binding: t -*-
 
-(defun server-remove-kill-buffer-hook ()
+(defun my--server-remove-kill-buffer-hook ()
   "Remove prompt if the file is opened in other clients."
   (remove-hook 'kill-buffer-query-functions 'server-kill-buffer-query-function))
 
-(defun desktop-read@inhibit-message (fn)
+(defun my--desktop-read@inhibit-message (fn)
   "Inhibit `desktop-read' message"
   (let ((inhibit-message t))
     (funcall fn)))
 
-(defun check-large-file ()
+(defun my--check-large-file ()
   "Check when opening large files - literal file open."
   (let* ((filename (buffer-file-name))
          (size (nth 7 (file-attributes filename))))
@@ -28,7 +28,7 @@
       (buffer-disable-undo)
       (fundamental-mode))))
 
-(defun make-directory-maybe ()
+(defun my--make-directory-maybe ()
   "Create parent directory if not exists while visiting file."
   (let ((dir (file-name-directory buffer-file-name)))
     (unless (file-exists-p dir)
@@ -36,7 +36,7 @@
           (make-directory dir t)
         (keyboard-quit)))))
 
-(defun comment-or-uncomment (n)
+(defun my--comment-or-uncomment (n)
   (interactive "*p")
   (if (or (region-active-p)
           (save-excursion
@@ -51,7 +51,7 @@
   :group 'project
   :type '(repeat string))
 
-(defun project-try-root (dir)
+(defun my--project-try-root (dir)
   "Search up the `DIR' for `project-root-files'."
   (when-let* ((root
               (seq-some
@@ -59,7 +59,7 @@
                project-root-files)))
     (cons 'transient (expand-file-name root))))
 
-(defun savehist-unpropertize-variables-h ()
+(defun my--savehist-unpropertize-variables-h ()
   "Remove text properties from `kill-ring' to reduce savehist cache size."
   (setq kill-ring
         (mapcar #'substring-no-properties
@@ -70,7 +70,7 @@
                  collect (cons reg (substring-no-properties item))
                  else collect (cons reg item))))
 
-(defun savehist-remove-unprintable-registers-h ()
+(defun my--savehist-remove-unprintable-registers-h ()
   "Remove unwriteable registers (e.g. containing window configurations).
 Otherwise, `savehist' would discard `register-alist' entirely if we don't omit
 the unwritable tidbits."
@@ -80,7 +80,7 @@ the unwritable tidbits."
   (setq-local register-alist
               (cl-remove-if-not #'savehist-printable register-alist)))
 
-(defun my/get-authinfo-token (host)
+(defun my--get-authinfo-token (host)
   "Securely retrieve an API token for HOST from `auth-source`."
   (let* ((entry (car (auth-source-search :host host)))
          (secret (and entry (plist-get entry :secret))))
@@ -89,7 +89,7 @@ the unwritable tidbits."
           (funcall secret)
         secret))))
 
-(defun my/strip-markdown-citations ()
+(defun my--strip-markdown-citations ()
     "Remove all [cite: ...] tags from the current buffer.
   Handles single citations like [cite: 95] and multiple
   citations like [cite: 122, 146]."

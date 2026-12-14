@@ -277,7 +277,7 @@
   )
 
 (general-def
-  [remap comment-dwim] 'comment-or-uncomment
+  [remap comment-dwim] 'my--comment-or-uncomment
   "M-/" 'hippie-expand
   "M-j" (defun scroll-other-window-next-line (&optional arg)
           (interactive "P")

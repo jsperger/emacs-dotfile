@@ -1183,7 +1183,7 @@ Open the package's homepage from the elpaca manager with =C-<return>=.
   )
 
 (general-def
-  [remap comment-dwim] 'comment-or-uncomment
+  [remap comment-dwim] 'my--comment-or-uncomment
   "M-/" 'hippie-expand
   "M-j" (defun scroll-other-window-next-line (&optional arg)
           (interactive "P")
@@ -1358,7 +1358,7 @@ Open the package's homepage from the elpaca manager with =C-<return>=.
   ;; enable subword-mode in prog-mode
   (add-hook 'prog-mode-hook #'subword-mode)
   ;; Don't  prompt on killing a buffer if the file is open in other clients
-  (add-hook 'server-visit-hook #'server-remove-kill-buffer-hook)
+  (add-hook 'server-visit-hook #'my--server-remove-kill-buffer-hook)
   ;; Start the server for emacsclient (EDITOR, emacs-mcp-stdio.sh)
   (require 'server)
   (unless (server-running-p)
@@ -1485,7 +1485,7 @@ Off the top of my head, I think
   (dolist (param '(foreground-color background-color background-mode font cursor-color mouse-color))
     (push `(,param . :never) frameset-filter-alist))
 
-  (advice-add 'desktop-read :around #'desktop-read@inhibit-message))
+  (advice-add 'desktop-read :around #'my--desktop-read@inhibit-message))
 (use-package dabbrev
  :ensure nil
  :defer t
@@ -1661,15 +1661,15 @@ I really need to learn how to use =ediff= properly
   :ensure nil
   :defer t
   :config
-  (add-to-list 'find-file-not-found-functions 'make-directory-maybe nil #'eq)
+  (add-to-list 'find-file-not-found-functions 'my--make-directory-maybe nil #'eq)
   )
 
 (use-package newcomment
   :ensure nil
   :defer t
-  :commands comment-or-uncomment
+  :commands my--comment-or-uncomment
   :config
-  (defun comment-or-uncomment (n)
+  (defun my--comment-or-uncomment (n)
     (interactive "*p")
     (if (or (region-active-p)
             (save-excursion
@@ -1690,7 +1690,7 @@ I really need to learn how to use =ediff= properly
                                     (project-find-dir "Find directory"))
           project-switch-use-entire-map t
           )
-  (add-to-list 'project-find-functions 'project-try-root t)
+  (add-to-list 'project-find-functions 'my--project-try-root t)
   )
 
 (use-package recentf
@@ -1714,8 +1714,8 @@ I really need to learn how to use =ediff= properly
                                           search-ring regexp-search-ring
                                           extended-command-history)
           )
-  (add-hook 'savehist-save-hook #'savehist-unpropertize-variables-h)
-  (add-hook 'savehist-save-hook #'savehist-remove-unprintable-registers-h)
+  (add-hook 'savehist-save-hook #'my--savehist-unpropertize-variables-h)
+  (add-hook 'savehist-save-hook #'my--savehist-remove-unprintable-registers-h)
   )
 
 
@@ -2835,8 +2835,8 @@ Packages that build on org mode rather than add something to it.
                  :repo "lillenne/org-todoist"
                  :branch "main"
                  )
-  :init  (setq org-todoist-api-token (my/get-authinfo-token "api.todoist.com"))
-  :config (setopt org-todoist-api-token (my/get-authinfo-token "api.todoist.com"))
+  :init  (setq org-todoist-api-token (my--get-authinfo-token "api.todoist.com"))
+  :config (setopt org-todoist-api-token (my--get-authinfo-token "api.todoist.com"))
   :general (tyrant-def "aT" 'org-todoist-dispatch)
   )
 #+end_src
@@ -7415,16 +7415,16 @@ a dedicated window."
 #+begin_src emacs-lisp :tangle lisp/my-core-helpers.el
 ;;; my-core-helpers.el --- Helper functions for core config -*- lexical-binding: t -*-
 
-(defun server-remove-kill-buffer-hook ()
+(defun my--server-remove-kill-buffer-hook ()
   "Remove prompt if the file is opened in other clients."
   (remove-hook 'kill-buffer-query-functions 'server-kill-buffer-query-function))
 
-(defun desktop-read@inhibit-message (fn)
+(defun my--desktop-read@inhibit-message (fn)
   "Inhibit `desktop-read' message"
   (let ((inhibit-message t))
     (funcall fn)))
 
-(defun check-large-file ()
+(defun my--check-large-file ()
   "Check when opening large files - literal file open."
   (let* ((filename (buffer-file-name))
          (size (nth 7 (file-attributes filename))))
@@ -7443,7 +7443,7 @@ a dedicated window."
       (buffer-disable-undo)
       (fundamental-mode))))
 
-(defun make-directory-maybe ()
+(defun my--make-directory-maybe ()
   "Create parent directory if not exists while visiting file."
   (let ((dir (file-name-directory buffer-file-name)))
     (unless (file-exists-p dir)
@@ -7451,7 +7451,7 @@ a dedicated window."
           (make-directory dir t)
         (keyboard-quit)))))
 
-(defun comment-or-uncomment (n)
+(defun my--comment-or-uncomment (n)
   (interactive "*p")
   (if (or (region-active-p)
           (save-excursion
@@ -7466,7 +7466,7 @@ a dedicated window."
   :group 'project
   :type '(repeat string))
 
-(defun project-try-root (dir)
+(defun my--project-try-root (dir)
   "Search up the `DIR' for `project-root-files'."
   (when-let* ((root
               (seq-some
@@ -7474,7 +7474,7 @@ a dedicated window."
                project-root-files)))
     (cons 'transient (expand-file-name root))))
 
-(defun savehist-unpropertize-variables-h ()
+(defun my--savehist-unpropertize-variables-h ()
   "Remove text properties from `kill-ring' to reduce savehist cache size."
   (setq kill-ring
         (mapcar #'substring-no-properties
@@ -7485,7 +7485,7 @@ a dedicated window."
                  collect (cons reg (substring-no-properties item))
                  else collect (cons reg item))))
 
-(defun savehist-remove-unprintable-registers-h ()
+(defun my--savehist-remove-unprintable-registers-h ()
   "Remove unwriteable registers (e.g. containing window configurations).
 Otherwise, `savehist' would discard `register-alist' entirely if we don't omit
 the unwritable tidbits."
@@ -7495,7 +7495,7 @@ the unwritable tidbits."
   (setq-local register-alist
               (cl-remove-if-not #'savehist-printable register-alist)))
 
-(defun my/get-authinfo-token (host)
+(defun my--get-authinfo-token (host)
   "Securely retrieve an API token for HOST from `auth-source`."
   (let* ((entry (car (auth-source-search :host host)))
          (secret (and entry (plist-get entry :secret))))
@@ -7504,7 +7504,7 @@ the unwritable tidbits."
           (funcall secret)
         secret))))
 
-(defun my/strip-markdown-citations ()
+(defun my--strip-markdown-citations ()
     "Remove all [cite: ...] tags from the current buffer.
   Handles single citations like [cite: 95] and multiple
   citations like [cite: 122, 146]."

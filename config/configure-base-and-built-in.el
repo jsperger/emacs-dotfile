@@ -31,7 +31,7 @@
   ;; enable subword-mode in prog-mode
   (add-hook 'prog-mode-hook #'subword-mode)
   ;; Don't  prompt on killing a buffer if the file is open in other clients
-  (add-hook 'server-visit-hook #'server-remove-kill-buffer-hook)
+  (add-hook 'server-visit-hook #'my--server-remove-kill-buffer-hook)
   ;; Start the server for emacsclient (EDITOR, emacs-mcp-stdio.sh)
   (require 'server)
   (unless (server-running-p)
@@ -185,15 +185,15 @@
   :ensure nil
   :defer t
   :config
-  (add-to-list 'find-file-not-found-functions 'make-directory-maybe nil #'eq)
+  (add-to-list 'find-file-not-found-functions 'my--make-directory-maybe nil #'eq)
   )
 
 (use-package newcomment
   :ensure nil
   :defer t
-  :commands comment-or-uncomment
+  :commands my--comment-or-uncomment
   :config
-  (defun comment-or-uncomment (n)
+  (defun my--comment-or-uncomment (n)
     (interactive "*p")
     (if (or (region-active-p)
             (save-excursion
@@ -214,7 +214,7 @@
                                     (project-find-dir "Find directory"))
           project-switch-use-entire-map t
           )
-  (add-to-list 'project-find-functions 'project-try-root t)
+  (add-to-list 'project-find-functions 'my--project-try-root t)
   )
 
 (use-package recentf
@@ -238,8 +238,8 @@
                                           search-ring regexp-search-ring
                                           extended-command-history)
           )
-  (add-hook 'savehist-save-hook #'savehist-unpropertize-variables-h)
-  (add-hook 'savehist-save-hook #'savehist-remove-unprintable-registers-h)
+  (add-hook 'savehist-save-hook #'my--savehist-unpropertize-variables-h)
+  (add-hook 'savehist-save-hook #'my--savehist-remove-unprintable-registers-h)
   )
 
 
