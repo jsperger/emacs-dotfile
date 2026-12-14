@@ -10,7 +10,7 @@
   :hook ((org-mode prog-mode) . highlight-parentheses-mode)
   
   :config
-  (defun my-hl-paren-get-theme-colors ()
+  (defun my--hl-paren-get-theme-colors ()
     "Return a list of colors for highlight-parentheses from the current theme."
     (list
      (face-attribute 'font-lock-keyword-face :foreground nil 'default)
@@ -18,7 +18,7 @@
      (face-attribute 'font-lock-string-face :foreground nil 'default)
      (face-attribute 'font-lock-comment-face :foreground nil 'default)))
 
- ;; (setq highlight-parentheses-colors (function my-hl-paren-get-theme-colors))
+ ;; (setq highlight-parentheses-colors (function my--hl-paren-get-theme-colors))
 
 ;;  (setq highlight-parentheses-attributes '(weight ultra-bold))
 
