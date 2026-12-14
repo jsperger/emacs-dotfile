@@ -49,18 +49,45 @@ Header-args set on a heading (e.g. `:header-args: :tangle config/setup-foo.el
 detangling; header/footer blocks use `:comments no` so the `lexical-binding`
 cookie and local-variable footer aren't wrapped in link comments.
 
+### Where a block tangles
+
+Both styles are used: some sections set `:tangle` in a heading's properties,
+others set it on each `#+begin_src` line. Before adding or moving a block,
+check its own header line *and* its ancestors' properties. Precedence, highest
+first:
+
+1. The block's own header (`#+begin_src emacs-lisp :tangle config/foo.el`).
+2. The nearest ancestor with `:header-args:emacs-lisp:`.
+3. The nearest ancestor with plain `:header-args:`.
+
+- The nearest heading's property **replaces** its parent's whole value; it
+  doesn't merge (use `:header-args+:` to append).
+- Language-specific beats generic **regardless of depth**: under a heading
+  with `:header-args:emacs-lisp:` (e.g. themes, diagramming), a child's plain
+  `:header-args: :tangle X` is ignored for elisp blocks.
+- Some sections are `:tangle no`; code there isn't loaded.
+- To check, put point in the block and run `C-c C-v I`, or check the
+  `:tangle` entry of `(org-babel-get-src-block-info 'no-eval)`.
+
 ## Two kinds of generated elisp
 
 - **`config/`** — package/option configuration: `use-package` declarations,
   `setq`/`setopt`, `add-hook`. **Not byte-compiled.** Each file ends with a
-  local-variables footer (`no-byte-compile: t`, etc.). Filenames use a
-  `setup-` or `configure-` prefix.
+  local-variables footer (`no-byte-compile: t`, etc.). Filenames were previously named with a `setup-` or `configure-` prefix, but now I prefer semantic names with no prefixes.
 - **`lisp/`** — personal library code: `defun`, `defmacro`, `defvar`. **Byte-**
   **compiled.** Each file ends with `(provide 'my-NAME)` and files are named with
   a `my-` prefix.
 
 When a section defines a helper function used by a `use-package` block, the
-`defun` lives in a `lisp/my-*.el` file and the `use-package` block `require`s it.
+`defun` typically should live in a `lisp/my-*.el` file and then `require`d in the `use-package` block. Judgment can be used to keep short helpers defined in the `use-package` declaration itself. 
+
+### Naming
+
+Every function defined in the config uses the `my--` prefix: `defun`,
+`defmacro`, `evil-define-*`, `defalias`, advice functions
+(`my--load-theme@run-hooks`), and helpers defined inside `use-package`
+blocks. Feature and library names keep a single dash (`lisp/my-core-helpers.el`,
+`(provide 'my-core-helpers)`).
 
 ## Loading order (`init.el`)
 
@@ -83,6 +110,17 @@ When a section defines a helper function used by a `use-package` block, the
   gitignored.
 - Keybindings use **general.el** with an evil `SPC` leader. `tyrant-def` binds
   under the global `SPC` prefix; `despot-def` binds under `SPC m` per major mode.
+
+## Modification stamps
+
+Headings carry `:LAST_MODIFIED:` and `:MODIFIED_WITH_EMACS:` properties. A
+before-save hook updates them when the user saves in Emacs; edits made outside
+Emacs bypass it. After editing `its-lit.org`, and before committing, run:
+
+    etc/touch-org-modified.sh   # stamps headings changed relative to HEAD
+
+Don't hand-edit these properties. Commit the stamps together with the edit
+that caused them.
 
 ## Not tracked in git
 
