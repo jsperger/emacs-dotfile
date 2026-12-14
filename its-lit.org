@@ -2135,7 +2135,7 @@ Window numbering
   :init
   (with-eval-after-load 'which-key
     (push '((nil . "winum-select-window-[1-9]") . t) which-key-replacement-alist)
-    (push '((nil . "buffer-to-window-[1-9]") . t) which-key-replacement-alist))
+    (push '((nil . "my--buffer-to-window-[1-9]") . t) which-key-replacement-alist))
   :config
   (setq winum-auto-assign-0-to-minibuffer t
         winum-auto-setup-mode-line t
@@ -2143,7 +2143,7 @@ Window numbering
 
   (dotimes (i 9)
     (let ((n (+ i 1)))
-      (eval `(defun ,(intern (format "buffer-to-window-%s" n)) (&optional arg)
+      (eval `(defun ,(intern (format "my--buffer-to-window-%s" n)) (&optional arg)
                ,(format "Move buffer to the window with number %i." n)
                (interactive "P")
                (if arg
@@ -2160,15 +2160,15 @@ Window numbering
     "7"  'winum-select-window-7
     "8"  'winum-select-window-8
     "9"  'winum-select-window-9
-    "b1" '("Move buffer to window 1..9" . buffer-to-window-1)
-    "b2" 'buffer-to-window-2
-    "b3" 'buffer-to-window-3
-    "b4" 'buffer-to-window-4
-    "b5" 'buffer-to-window-5
-    "b6" 'buffer-to-window-6
-    "b7" 'buffer-to-window-7
-    "b8" 'buffer-to-window-8
-    "b9" 'buffer-to-window-9)
+    "b1" '("Move buffer to window 1..9" . my--buffer-to-window-1)
+    "b2" 'my--buffer-to-window-2
+    "b3" 'my--buffer-to-window-3
+    "b4" 'my--buffer-to-window-4
+    "b5" 'my--buffer-to-window-5
+    "b6" 'my--buffer-to-window-6
+    "b7" 'my--buffer-to-window-7
+    "b8" 'my--buffer-to-window-8
+    "b9" 'my--buffer-to-window-9)
   )
 #+end_src
 *** Outline and fold text
@@ -2235,15 +2235,15 @@ Window numbering
   (with-eval-after-load 'vertico-multiform
     (add-to-list 'vertico-multiform-categories '(jinx grid (vertico-grid-annotate . 20))))
   (with-eval-after-load 'evil
-    (evil-define-motion evil-prev-jinx-error (count)
+    (evil-define-motion my--evil-prev-jinx-error (count)
       "Go to the COUNT'th spelling mistake preceding point."
       :jump t (jinx-previous (or count 1)))
-    (evil-define-motion evil-next-jinx-error (count)
+    (evil-define-motion my--evil-next-jinx-error (count)
       "Go to the COUNT'th spelling mistake after point."
       :jump t (jinx-next (or count 1))))
   :general([remap ispell-word] 'jinx-correct-word
-           [remap evil-prev-flyspell-error] 'evil-prev-jinx-error
-           [remap evil-next-flyspell-error] 'evil-next-jinx-error)
+           [remap evil-prev-flyspell-error] 'my--evil-prev-jinx-error
+           [remap evil-next-flyspell-error] 'my--evil-next-jinx-error)
   )
 
 #+end_src
@@ -2257,23 +2257,23 @@ Window numbering
 #+begin_src emacs-lisp 
 ;;;; ========================== Text snippets ==========================
 (use-package tempel
-  :hook ((text-mode prog-mode) . tempel-setup-capf)
+  :hook ((text-mode prog-mode) . my--tempel-setup-capf)
   :init
   (setq tempel-trigger-prefix "<"
         tempel-path "~/.emacs.d/etc/templates/*.eld")
   :config
-  (defun tempel-setup-capf ()
+  (defun my--tempel-setup-capf ()
     (setq-local completion-at-point-functions
                 (cons #'tempel-complete
                       completion-at-point-functions)))
 
-  (defun tempel-hippie-try-expand (old)
+  (defun my--tempel-hippie-try-expand (old)
     "Integrate with hippie expand. Just put this function in `hippie-expand-try-functions-list'." 
     (if (not old)
         (tempel-expand t)
       (undo 1)))
 
-  (add-to-list 'hippie-expand-try-functions-list #'tempel-hippie-try-expand t)
+  (add-to-list 'hippie-expand-try-functions-list #'my--tempel-hippie-try-expand t)
 	)
 
 (use-package tempel-collection
