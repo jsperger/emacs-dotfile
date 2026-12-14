@@ -5,9 +5,9 @@
 
 ;; [[file:../its-lit.org::#keyboard-macros][Keyboard macros:1]]
 ;;;; =========================== Keyboard macros ==========================
-(defalias 'kmacro-insert-macro 'insert-kbd-macro)
+(defalias 'my--kmacro-insert-macro 'insert-kbd-macro)
 
-(defalias 'targets_string_to_tar_read
+(defalias 'my--targets_string_to_tar_read
    (kmacro "w w v w w w w w h y 0 p a SPC < - SPC t a r _ r e a d ( <kp-delete> <kp-delete> <kp-delete> <escape> $ a <backspace> ) <escape>"))
 ;; Keyboard macros:1 ends here
 
@@ -279,10 +279,10 @@
 (general-def
   [remap comment-dwim] 'my--comment-or-uncomment
   "M-/" 'hippie-expand
-  "M-j" (defun scroll-other-window-next-line (&optional arg)
+  "M-j" (defun my--scroll-other-window-next-line (&optional arg)
           (interactive "P")
           (scroll-other-window (or arg 1)))
-  "M-k" (defun scroll-other-window-previous-line (&optional arg)
+  "M-k" (defun my--scroll-other-window-previous-line (&optional arg)
           (interactive "P")
           (scroll-other-window (- (or arg 1)))))
 ;; Global key binds:2 ends here
@@ -362,7 +362,7 @@
     "s-Z"   'evil-redo
     "s-C-F" 'toggle-frame-fullscreen
     "s-s"   'save-buffer
-    "s-<backspace>" (defun delete-line-before-point ()
+    "s-<backspace>" (defun my--delete-line-before-point ()
                       (interactive)
                       (let ((prev-pos (point)))
                         (forward-visible-line 0)
