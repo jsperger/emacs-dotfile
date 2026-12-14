@@ -270,7 +270,7 @@
   :config
   (org-node-cache-mode)
   (org-node-seq-mode) 
-  ;; (defun my/org-node-create-lit-note ()
+  ;; (defun my--org-node-create-lit-note ()
   ;;   "Create a literature note with a citation key."
   ;;   (interactive)
   ;;   (let ((key (if (fboundp 'org-cite-read-key)
@@ -289,7 +289,7 @@
     "nb" 'org-node-context-dwim
     "nd" 'org-node-insert-into-related
     "ng" 'org-node-grep
-;;    "nl" 'my/org-node-create-lit-note
+;;    "nl" 'my--org-node-create-lit-note
     "nn" 'org-node-nodeify-entry
     "ns" 'org-node-seq-dispatch
     "nS" 'org-node-insert-transclusion-as-subtree
