@@ -2094,7 +2094,7 @@ Who knew scrolling could be so hard?
 (use-package helpful
   :config
   (setq helpful-max-buffers 3
-        helpful-switch-buffer-function #'helpful-reuse-window)
+        helpful-switch-buffer-function #'my--helpful-reuse-window)
 
   (with-eval-after-load 'ibuffer
     (add-to-list 'ibuffer-help-buffer-modes 'helpful-mode))
@@ -2147,8 +2147,8 @@ Window numbering
                ,(format "Move buffer to the window with number %i." n)
                (interactive "P")
                (if arg
-                   (move-buffer-to-window ,n t)
-                 (swap-buffers-to-window ,n t))))))
+                   (my--move-buffer-to-window ,n t)
+                 (my--swap-buffers-to-window ,n t))))))
   :general
   (tyrant-def
     "1"  '("window 1..9" . winum-select-window-1)
@@ -7528,7 +7528,7 @@ the unwritable tidbits."
 #+begin_src emacs-lisp :tangle lisp/my-editor-helpers.el
 ;;; my-editor-helpers.el --- Helper functions for editor -*- lexical-binding: t -*-
 
-(defun helpful-reuse-window (buffer-or-name)
+(defun my--helpful-reuse-window (buffer-or-name)
   "Switch to helpful BUFFER-OR-NAME.
 
 The logic is simple, if we are currently in the helpful buffer,
@@ -7537,7 +7537,7 @@ reuse it's window, otherwise create new one."
       (pop-to-buffer-same-window buffer-or-name)
     (pop-to-buffer buffer-or-name)))
 
-(defun move-buffer-to-window (windownum follow-focus-p)
+(defun my--move-buffer-to-window (windownum follow-focus-p)
   "Moves a buffer to a window. follow-focus-p controls
 whether focus moves to new window (with buffer), or stays on current"
   (interactive)
@@ -7550,7 +7550,7 @@ whether focus moves to new window (with buffer), or stays on current"
       (unrecord-window-buffer w1 b)))
   (when follow-focus-p (select-window (winum-get-window-by-number windownum))))
 
-(defun swap-buffers-to-window (windownum follow-focus-p)
+(defun my--swap-buffers-to-window (windownum follow-focus-p)
   "Swaps visible buffers between active window and selected window.
 follow-focus-p controls whether focus moves to new window (with buffer), or
 stays on current"

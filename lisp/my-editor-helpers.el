@@ -1,6 +1,6 @@
 ;;; my-editor-helpers.el --- Helper functions for editor -*- lexical-binding: t -*-
 
-(defun helpful-reuse-window (buffer-or-name)
+(defun my--helpful-reuse-window (buffer-or-name)
   "Switch to helpful BUFFER-OR-NAME.
 
 The logic is simple, if we are currently in the helpful buffer,
@@ -9,7 +9,7 @@ reuse it's window, otherwise create new one."
       (pop-to-buffer-same-window buffer-or-name)
     (pop-to-buffer buffer-or-name)))
 
-(defun move-buffer-to-window (windownum follow-focus-p)
+(defun my--move-buffer-to-window (windownum follow-focus-p)
   "Moves a buffer to a window. follow-focus-p controls
 whether focus moves to new window (with buffer), or stays on current"
   (interactive)
@@ -22,7 +22,7 @@ whether focus moves to new window (with buffer), or stays on current"
       (unrecord-window-buffer w1 b)))
   (when follow-focus-p (select-window (winum-get-window-by-number windownum))))
 
-(defun swap-buffers-to-window (windownum follow-focus-p)
+(defun my--swap-buffers-to-window (windownum follow-focus-p)
   "Swaps visible buffers between active window and selected window.
 follow-focus-p controls whether focus moves to new window (with buffer), or
 stays on current"

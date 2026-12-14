@@ -144,7 +144,7 @@
 (use-package helpful
   :config
   (setq helpful-max-buffers 3
-        helpful-switch-buffer-function #'helpful-reuse-window)
+        helpful-switch-buffer-function #'my--helpful-reuse-window)
 
   (with-eval-after-load 'ibuffer
     (add-to-list 'ibuffer-help-buffer-modes 'helpful-mode))
@@ -184,8 +184,8 @@
                ,(format "Move buffer to the window with number %i." n)
                (interactive "P")
                (if arg
-                   (move-buffer-to-window ,n t)
-                 (swap-buffers-to-window ,n t))))))
+                   (my--move-buffer-to-window ,n t)
+                 (my--swap-buffers-to-window ,n t))))))
   :general
   (tyrant-def
     "1"  '("window 1..9" . winum-select-window-1)
