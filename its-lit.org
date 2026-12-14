@@ -4323,6 +4323,8 @@ The vertico recipe has been updated to include the extensions folder so I don't 
 *** setup-consult.el
 :PROPERTIES:
 :CUSTOM_ID: setup-consultel
+:LAST_MODIFIED: [2026-12-13 Sun 22:27]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 #+begin_src emacs-lisp :tangle config/setup-consult.el
 ;;; config/setup-consult.el --- Consult configuration -*- lexical-binding: t -*-
@@ -4332,7 +4334,7 @@ The vertico recipe has been updated to include the extensions folder so I don't 
   (advice-add #'project-find-regexp :override #'consult-ripgrep)
   (advice-add #'project-switch-to-buffer :override #'consult-project-buffer)
   (setq consult-project-buffer-sources
-        '(consult--source-project-buffer
+        '(consult-source-project-buffer
           consult--source-project-recent-file-override
           consult--source-project-file-hidden)
         )
@@ -4359,7 +4361,6 @@ The vertico recipe has been updated to include the extensions folder so I don't 
                                    (file-name-directory common-prefix))))
                             (cpd-length (length common-parent-directory))
                             items)
-                       (print all-files)
                        (dolist (file all-files items)
                          (let ((part (substring file cpd-length)))
                            (when (equal part "") (setq part "./"))
@@ -4392,31 +4393,6 @@ The vertico recipe has been updated to include the extensions folder so I don't 
               (propertize string 'face 'shadow)
               )
    )
-  (defvar consult--source-workspace
-    (list :name     "Workspace Buffers"
-          :narrow   ?w
-          :history  'buffer-name-history
-          :category 'buffer
-          :state    #'consult--buffer-state
-          :default  t
-          :items    (lambda () (consult--buffer-query
-                                :predicate #'tabspaces--local-buffer-p
-                                :sort 'visibility
-                                :as #'buffer-name)))
-
-    "Set workspace buffer list for consult-buffer.")
-
-  (defun my--consult-tabspaces ()
-    "Deactivate isolated buffers when not using tabspaces."
-    (cond (tabspaces-mode
-           ;; hide full buffer list (still available with "b")
-           (consult-customize consult--source-buffer :hidden t :default nil)
-           (add-to-list 'consult-buffer-sources 'consult--source-workspace))
-          (t
-           ;; reset consult-buffer to show all buffers
-           (consult-customize consult--source-buffer :hidden nil :default t)
-           (setq consult-buffer-sources (remove #'consult--source-workspace consult-buffer-sources))))
-    )
 
   :general
   ([remap switch-to-buffer]    'consult-buffer

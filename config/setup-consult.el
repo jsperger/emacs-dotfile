@@ -5,7 +5,7 @@
   (advice-add #'project-find-regexp :override #'consult-ripgrep)
   (advice-add #'project-switch-to-buffer :override #'consult-project-buffer)
   (setq consult-project-buffer-sources
-        '(consult--source-project-buffer
+        '(consult-source-project-buffer
           consult--source-project-recent-file-override
           consult--source-project-file-hidden)
         )
@@ -32,7 +32,6 @@
                                    (file-name-directory common-prefix))))
                             (cpd-length (length common-parent-directory))
                             items)
-                       (print all-files)
                        (dolist (file all-files items)
                          (let ((part (substring file cpd-length)))
                            (when (equal part "") (setq part "./"))
@@ -65,31 +64,6 @@
               (propertize string 'face 'shadow)
               )
    )
-  (defvar consult--source-workspace
-    (list :name     "Workspace Buffers"
-          :narrow   ?w
-          :history  'buffer-name-history
-          :category 'buffer
-          :state    #'consult--buffer-state
-          :default  t
-          :items    (lambda () (consult--buffer-query
-                                :predicate #'tabspaces--local-buffer-p
-                                :sort 'visibility
-                                :as #'buffer-name)))
-
-    "Set workspace buffer list for consult-buffer.")
-
-  (defun my--consult-tabspaces ()
-    "Deactivate isolated buffers when not using tabspaces."
-    (cond (tabspaces-mode
-           ;; hide full buffer list (still available with "b")
-           (consult-customize consult--source-buffer :hidden t :default nil)
-           (add-to-list 'consult-buffer-sources 'consult--source-workspace))
-          (t
-           ;; reset consult-buffer to show all buffers
-           (consult-customize consult--source-buffer :hidden nil :default t)
-           (setq consult-buffer-sources (remove #'consult--source-workspace consult-buffer-sources))))
-    )
 
   :general
   ([remap switch-to-buffer]    'consult-buffer
