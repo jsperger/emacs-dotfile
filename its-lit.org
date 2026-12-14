@@ -1822,8 +1822,8 @@ I'm a big fan of the look of banner comments but trying to set a custom prefix i
 #+end_src
 **** Utilities for interact with the operating system
 :PROPERTIES:
-:LAST_MODIFIED: [2026-05-30 Sat 07:58]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.60
+:LAST_MODIFIED: [2026-12-14 Mon 01:36]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: utilities-for-interact-with-the-operating-system
 :END:
 
@@ -1855,6 +1855,7 @@ Do a thing here helpers. I wonder if these could be replaced with built-in funct
     :ensure (appine
              :host github
              :repo "chaoswork/appine")
+    :commands appine
     )
   )
 #+end_src

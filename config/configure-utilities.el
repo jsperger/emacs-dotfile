@@ -37,6 +37,7 @@
     :ensure (appine
              :host github
              :repo "chaoswork/appine")
+    :commands appine
     )
   )
 ;; Utilities for interact with the operating system:3 ends here
