@@ -15,25 +15,6 @@
   (set-face-attribute 'font-lock-function-name-face nil :weight 'semi-bold)
   (set-face-attribute 'font-lock-keyword-face nil :weight 'semi-bold))
 
-(defun customize-tab-bar ()
-  "Customize tab-bar faces."
-  (set-face-attribute 'tab-bar nil
-                      :foreground 'unspecified
-                      :background 'unspecified
-                      :box `(:line-width (-1 . 4) :color ,(face-background 'default))
-                      :inherit 'unspecified)
-  (set-face-attribute 'tab-bar-tab nil
-                      :weight 'bold
-                      :box 'unspecified
-                      :foreground 'unspecified
-                      :background 'unspecified
-                      :inherit 'unspecified)
-  (set-face-attribute 'tab-bar-tab-inactive nil
-                      :box 'unspecified
-                      :foreground 'unspecified
-                      :background 'unspecified
-                      :inherit 'unspecified))
-
 (defun unscale-outlines ()
   (dolist (outline-number (number-sequence 1 8))
     (let ((outline (intern (format "outline-%d" outline-number))))

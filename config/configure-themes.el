@@ -248,7 +248,6 @@
 (advice-add 'load-theme :before #'load-theme@theme-dont-propagate)
 
 ;; (add-hook 'after-load-theme-hook #'bolder-faces)
-;; (add-hook 'after-load-theme-hook #'customize-tab-bar)
 ;; (add-hook 'after-load-theme-hook #'unscale-outlines)
 (add-hook 'after-load-theme-hook #'my-disable-flymake-underline)
 ;; Theme advice and hooks:1 ends here

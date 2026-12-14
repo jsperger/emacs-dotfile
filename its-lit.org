@@ -3977,8 +3977,8 @@ Font waterfall and size viewer from within emacs.
 
 *** Theme advice and hooks
 :PROPERTIES:
-:LAST_MODIFIED: [2025-08-03 Sun 19:35]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.50
+:LAST_MODIFIED: [2026-12-13 Sun 21:56]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: theme-advice-and-hooks
 :END:
 
@@ -3987,7 +3987,6 @@ Font waterfall and size viewer from within emacs.
 (advice-add 'load-theme :before #'load-theme@theme-dont-propagate)
 
 ;; (add-hook 'after-load-theme-hook #'bolder-faces)
-;; (add-hook 'after-load-theme-hook #'customize-tab-bar)
 ;; (add-hook 'after-load-theme-hook #'unscale-outlines)
 (add-hook 'after-load-theme-hook #'my-disable-flymake-underline)
 #+end_src
@@ -7800,10 +7799,10 @@ and convert it to Org using the pandoc utility."
 ** my-theme-helpers.el
 :PROPERTIES:
 :CUSTOM_ID: my-theme-helpersel
-:LAST_MODIFIED: [2025-07-18 Fri 21:40]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.50
+:LAST_MODIFIED: [2026-12-13 Sun 21:57]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
-#+begin_src emacs-lisp :tangle lisp/my-theme-helpers.el
+#+begin_src emacs-lisp :tangle lisp/my-theme-helpers.el :eval no
 ;;; my-theme-helpers.el --- Helper functions for themes -*- lexical-binding: t -*-
 
 (defvar after-load-theme-hook nil
@@ -7820,25 +7819,6 @@ and convert it to Org using the pandoc utility."
 (defun bolder-faces ()
   (set-face-attribute 'font-lock-function-name-face nil :weight 'semi-bold)
   (set-face-attribute 'font-lock-keyword-face nil :weight 'semi-bold))
-
-(defun customize-tab-bar ()
-  "Customize tab-bar faces."
-  (set-face-attribute 'tab-bar nil
-                      :foreground 'unspecified
-                      :background 'unspecified
-                      :box `(:line-width (-1 . 4) :color ,(face-background 'default))
-                      :inherit 'unspecified)
-  (set-face-attribute 'tab-bar-tab nil
-                      :weight 'bold
-                      :box 'unspecified
-                      :foreground 'unspecified
-                      :background 'unspecified
-                      :inherit 'unspecified)
-  (set-face-attribute 'tab-bar-tab-inactive nil
-                      :box 'unspecified
-                      :foreground 'unspecified
-                      :background 'unspecified
-                      :inherit 'unspecified))
 
 (defun unscale-outlines ()
   (dolist (outline-number (number-sequence 1 8))
