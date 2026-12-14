@@ -57,7 +57,8 @@
   "bB"      'ibuffer
   "bd"      'my--kill-current-buffer
   "bm"      'my--switch-to-messages-buffer
-  "bp"      'my--copy-buffer-path-absolute
+  "bp"      'my--copy-buffer-path-relative
+  "bP"      'my--copy-buffer-path-absolute
   "bs"      'my--switch-to-scratch-buffer
   "bu"      'my--reopen-killed-buffer
   "bx"      'kill-buffer-and-window

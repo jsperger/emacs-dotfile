@@ -55,16 +55,35 @@ stays on current"
       (unrecord-window-buffer w2 b2)))
   (when follow-focus-p (winum-select-window-by-number windownum)))
 
+(defun my--copy-path (path)
+  "Copy PATH to the kill ring and clipboard.
+If PATH is nil, copy the empty string instead, so a later paste doesn't
+insert stale clipboard contents."
+  (kill-new (or path ""))
+  (if path
+      (message "Copied: %s" path)
+    (message "No file in this buffer; clipboard cleared")))
+
 (defun my--copy-buffer-path-absolute ()
-  "Copy the current buffer's file path to the kill ring and clipboard.
-If the buffer isn't visiting a file, copy the empty string instead, so a
-later paste doesn't insert stale clipboard contents."
+  "Copy the absolute path of the current buffer's file.
+If the buffer isn't visiting a file, copy the empty string."
   (interactive)
-  (let ((path (buffer-file-name)))
-    (kill-new (or path ""))
-    (if path
-        (message "Copied: %s" path)
-      (message "No file in this buffer; clipboard cleared"))))
+  (my--copy-path (buffer-file-name)))
+
+(declare-function project-root "project" (project))
+
+(defun my--copy-buffer-path-relative ()
+  "Copy the current buffer's file path relative to its project or home.
+Inside a project, the path is relative to the project root.  Otherwise
+it starts with ~/ for files under the home directory, and is absolute
+for anything else.  If the buffer isn't visiting a file, copy the empty
+string."
+  (interactive)
+  (my--copy-path
+   (when-let* ((file (buffer-file-name)))
+     (if-let* ((project (project-current)))
+         (file-relative-name file (project-root project))
+       (abbreviate-file-name file)))))
 
 (provide 'my-editor-helpers)
 ;;; my-editor-helpers.el ends here
