@@ -231,7 +231,8 @@
 ;; [[file:../its-lit.org::#configure-org-node][Configure Org-node:1]]
 (use-package org-mem
   :init
-  (setq org-mem-watch-dirs '("~/obsidian/org/node/"))
+  (setq org-mem-watch-dirs '("~/obsidian/org/node/")
+        org-mem-do-look-everywhere nil)
   :config
   (setopt org-mem-do-sync-with-org-id t
           )
@@ -268,7 +269,9 @@
          p-def)
        ))
   :config
-  (org-node-cache-mode)
+  ;; Hide spurious "No files found" message, see org-mem issue #48
+  (let ((inhibit-message t))
+    (org-node-cache-mode))
   (org-node-seq-mode) 
   ;; (defun my--org-node-create-lit-note ()
   ;;   "Create a literature note with a citation key."
