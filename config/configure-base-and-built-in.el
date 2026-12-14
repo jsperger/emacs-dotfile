@@ -235,7 +235,7 @@
 
 (use-package saveplace
   :ensure nil
-  :custom (save-place-mode 1))
+  :hook (elpaca-after-init . save-place-mode))
 
 (use-package simple
   ;; basic editing commands for emacs
@@ -258,12 +258,10 @@
 
 (use-package winner
   :ensure nil
-  :defer t
+  :hook (elpaca-after-init . winner-mode)
   :commands (winner-undo winner-redo)
   :init
   (setq winner-dont-bind-my-keys t)
-  :custom
-  (winner-mode 1)
   :config
   (setopt winner-boring-buffers-regexp "\\*.*\\*")
   )

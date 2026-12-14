@@ -1647,7 +1647,7 @@ I really need to learn how to use =ediff= properly
 
 *** Built-in package configuration that were in a separate file for some reason
 :PROPERTIES:
-:LAST_MODIFIED: [2026-12-13 Sun 23:45]
+:LAST_MODIFIED: [2026-12-14 Mon 04:49]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: built-in-package-configuration-that-were-in-a-separate-file-for-some-reason
 :END:
@@ -1713,7 +1713,7 @@ I really need to learn how to use =ediff= properly
 
 (use-package saveplace
   :ensure nil
-  :custom (save-place-mode 1))
+  :hook (elpaca-after-init . save-place-mode))
 
 (use-package simple
   ;; basic editing commands for emacs
@@ -1736,12 +1736,10 @@ I really need to learn how to use =ediff= properly
 
 (use-package winner
   :ensure nil
-  :defer t
+  :hook (elpaca-after-init . winner-mode)
   :commands (winner-undo winner-redo)
   :init
   (setq winner-dont-bind-my-keys t)
-  :custom
-  (winner-mode 1)
   :config
   (setopt winner-boring-buffers-regexp "\\*.*\\*")
   )
