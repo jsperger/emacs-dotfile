@@ -56,7 +56,7 @@
   (unless mcp-server-lib--running
     (mcp-server-lib-start))
   (setopt
-   agent-shell-dot-subdir-function #'my/agent-shell-dot-subdir
+   agent-shell-dot-subdir-function #'my--agent-shell-dot-subdir
    agent-shell-file-completion-enabled t
    agent-shell-command-completion-enabled t
    agent-shell-mcp-servers

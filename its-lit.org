@@ -5188,7 +5188,7 @@ to installing its helper script to the root of the emacs user directory.
   (unless mcp-server-lib--running
     (mcp-server-lib-start))
   (setopt
-   agent-shell-dot-subdir-function #'my/agent-shell-dot-subdir
+   agent-shell-dot-subdir-function #'my--agent-shell-dot-subdir
    agent-shell-file-completion-enabled t
    agent-shell-command-completion-enabled t
    agent-shell-mcp-servers
@@ -7699,7 +7699,7 @@ This provides a consolidated view of all global leader keys."
 (declare-function agent-shell-cwd "agent-shell-project")
 (declare-function no-littering-expand-etc-file-name "no-littering")
 
-(defun my/agent-shell-dot-subdir (subdir)
+(defun my--agent-shell-dot-subdir (subdir)
   "Return SUBDIR of a per-project agent-shell data directory under etc/.
 The project path is flattened into the directory name, e.g.
 etc/agent-shell/Users-me-src-proj/SUBDIR, so nothing is written into
