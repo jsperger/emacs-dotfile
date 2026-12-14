@@ -31,6 +31,12 @@
          ("\\.pdf\\'" . emureader-mode)
          ("\\.epub\\'" . emureader-mode)
          )
+  :config
+  (setopt emureader-enlarge-factor 1.1
+          emureader-shrink-factor .9
+          )
+  )
+
   )
 
 ;; Structure and Interpretation of Computer Programs as info file
