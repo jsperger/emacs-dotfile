@@ -1,7 +1,7 @@
 ;;; my-lang-helpers.el --- Language helper functions -*- lexical-binding: t -*-
 
 ; ================================== R ================================== ;
-(defun oc-set-ess-offset-indent ()
+(defun my--oc-set-ess-offset-indent ()
   "Set ess-offset-arguments values to my preferred defaults. Motivated by an Org src block issue (that  is likely due to a config issue on my end)."
   (interactive)
   (setopt
@@ -9,13 +9,13 @@
    ess-offset-arguments-newline 'prev-line)
   )
 
-(defun air-format-dir ()
+(defun my--air-format-dir ()
   "Run the 'air' formatter in the current directory asynchronously"
   (interactive)
   (async-shell-command "air format .")
   )
 
-(defun air-format-file ()
+(defun my--air-format-file ()
   "Run the 'air format' shell command on the current buffer's file."
   (interactive)
   (let ((filename (buffer-file-name)))
@@ -31,7 +31,7 @@
 
 
 ; ================================ LaTeX ================================
-(defun replace-double-dollar-math ()
+(defun my--replace-double-dollar-math ()
   "Replace display math $$...$$ with \[...\] in the current buffer. Double dollar signs should no longer be used in LaTeX."
   (interactive)
   (goto-char (point-min))
