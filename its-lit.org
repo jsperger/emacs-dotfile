@@ -2515,7 +2515,7 @@ These packages have the distinction of being useful but I don't use them enough,
 
 *** Configure base org settings and major mode keybinds
 :PROPERTIES:
-:LAST_MODIFIED: [2026-12-06 Sun 01:20]
+:LAST_MODIFIED: [2026-12-13 Sun 22:01]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: configure-base-org-settings-and-major-mode-keybinds
 :END:
@@ -2531,7 +2531,6 @@ These packages have the distinction of being useful but I don't use them enough,
         org-confirm-babel-evaluate nil
         )
   :config
-  (require 'org-archive) ; workaround for a bug in org auto-loads
   (setopt org-latex-bib-compiler "biber"
           org-latex-compiler "lualatex"
           org-babel-load-languages '((emacs-lisp . t)
