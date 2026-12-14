@@ -25,7 +25,7 @@
         (load activate-script t t)
 
         (message "Installing/updating required Python packages...")
-        (dolist (package '("epc" "orjson" "sexpdata" "six" "setuptools" "paramiko"
+        (dolist (package '("epc" "meteorjson" "sexpdata" "six" "setuptools" "paramiko"
                            "rapidfuzz" "watchdog" "packaging"))
           (shell-command (format "%s install --upgrade %s"
                                  (executable-find "pip3")

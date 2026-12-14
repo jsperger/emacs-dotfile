@@ -5361,7 +5361,7 @@ No need to depend on =llm= explicitly. Ellama is complementary to gptel I just h
 *** Language server (lsp-bridge)
 :PROPERTIES:
 :CUSTOM_ID: language-server-lsp-bridge
-:LAST_MODIFIED: [2026-11-25 Wed 01:25]
+:LAST_MODIFIED: [2026-12-14 Mon 08:33]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 
@@ -5376,7 +5376,8 @@ No need to depend on =llm= explicitly. Ellama is complementary to gptel I just h
 
   :ensure (lsp-bridge :type git
                       :host github
-                      :repo "manateelazycat/lsp-bridge"
+                      :repo "jsperger/lsp-bridge"
+                      :branch "meteorjson"
                       :files (:defaults "*.el" "*.py" "acm" "core" "langserver"
                                         "multiserver" "resources")
                       :build (:not elpaca--byte-compile)
@@ -7712,8 +7713,8 @@ This provides a consolidated view of all global leader keys."
 ** my-lsp-bridge-helpers.el
 :PROPERTIES:
 :CUSTOM_ID: my-lsp-bridge-helpersel
-:LAST_MODIFIED: [2025-07-18 Fri 21:39]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.50
+:LAST_MODIFIED: [2026-12-14 Mon 08:33]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 #+begin_src emacs-lisp :tangle lisp/my-lsp-bridge-helpers.el
 ;;; my-lsp-bridge-helpers.el --- Helper functions for lsp-bridge -*- lexical-binding: t -*-
@@ -7743,7 +7744,7 @@ This provides a consolidated view of all global leader keys."
         (load activate-script t t)
 
         (message "Installing/updating required Python packages...")
-        (dolist (package '("epc" "orjson" "sexpdata" "six" "setuptools" "paramiko"
+        (dolist (package '("epc" "meteorjson" "sexpdata" "six" "setuptools" "paramiko"
                            "rapidfuzz" "watchdog" "packaging"))
           (shell-command (format "%s install --upgrade %s"
                                  (executable-find "pip3")

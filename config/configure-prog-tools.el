@@ -10,7 +10,8 @@
 
   :ensure (lsp-bridge :type git
                       :host github
-                      :repo "manateelazycat/lsp-bridge"
+                      :repo "jsperger/lsp-bridge"
+                      :branch "meteorjson"
                       :files (:defaults "*.el" "*.py" "acm" "core" "langserver"
                                         "multiserver" "resources")
                       :build (:not elpaca--byte-compile)
