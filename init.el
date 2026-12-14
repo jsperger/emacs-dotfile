@@ -155,6 +155,7 @@
              "setup-ui.el"
              "setup-vc.el"
              "writing-in-emacs.el"
+             "workspace-management.el"
              )
            )
     (load-file (expand-file-name file config-dir))

@@ -188,6 +188,9 @@ count of {{{word-count}}}.*
       - [[#programming-focused-ui-changes][Programming focused UI changes]]
   - [[#setup-vcel][setup-vc.el]]
   - [[#setup-webel][setup-web.el]]
+  - [[#workspace-management][Workspace management]]
+    - [[#tabspaces][Tabspaces]]
+    - [[#workspace-management-footer][Workspace management footer]]
   - [[#writing-in-emacs][Writing in emacs]]
     - [[#organizing-writing-projects][Organizing writing projects]]
     - [[#writing-major-modes][Writing major modes]]
@@ -778,8 +781,8 @@ mistakes in my configuration.
 *** Load configuration files
 :PROPERTIES:
 :CUSTOM_ID: load-configuration-files
-:LAST_MODIFIED: [2026-07-05 Sun 03:27]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.90
+:LAST_MODIFIED: [2026-12-10 Thu 08:21]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 
 #+name: load configuration files
@@ -831,6 +834,7 @@ mistakes in my configuration.
              "setup-ui.el"
              "setup-vc.el"
              "writing-in-emacs.el"
+             "workspace-management.el"
              )
            )
     (load-file (expand-file-name file config-dir))
@@ -5761,8 +5765,8 @@ See also: [[Nerd icons]]
 ** setup-projects.el
 :PROPERTIES:
 :CUSTOM_ID: setup-projectsel
-:LAST_MODIFIED: [2026-02-06 Fri 20:55]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.50
+:LAST_MODIFIED: [2026-12-13 Sun 21:44]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 #+begin_src emacs-lisp :tangle no
 ;;; config/setup-projects.el --- Projects configuration -*- lexical-binding: t -*-
@@ -5835,35 +5839,6 @@ See also: [[Nerd icons]]
   :after projection-multi
   ;; Add the projection set-command bindings to `compile-multi-embark-command-map'.
   :config (projection-multi-embark-setup-command-map))
-
-(use-package tabspaces
-  :after consult
-  :hook (tab-bar-mode . tabspaces-mode) 
-  :commands (tabspaces-switch-or-create-workspace
-             tabspaces-open-or-create-project-and-workspace)
-  :custom
-  (tabspaces-use-filtered-buffers-as-default t)
-  (tabspaces-default-tab "Default")
-  (tabspaces-remove-to-default t)
-  (tabspaces-include-buffers '("*scratch*"))
-  (tabspaces-initialize-project-with-todo t)
-  (tabspaces-todo-file-name "project-todo.org")
-  ;; sessions
-  (tabspaces-session t)
-  (tabspaces-session-auto-restore nil)
-  (tab-bar-new-tab-choice "*scratch*")
-	:config
-	;; Filter Buffers for Consult-Buffer
-	(with-eval-after-load 'consult
-		;; hide full buffer list (still available with "b" prefix)
-		(consult-customize consult--source-buffer :hidden t :default nil)
-		;; set consult-workspace buffer list
-		(add-to-list 'consult-buffer-sources 'consult--source-workspace)
-		)
-
-	(add-hook 'tabspaces-mode-hook #'my--consult-tabspaces)
-	(setopt tabspaces-session-project-session-store "~/.emacs.d/var/tabspaces-sessions/")
-  )
 
 (use-package activities
   :disabled
@@ -6466,6 +6441,74 @@ Activities seems to be more of a session manager + window manager
 ;; no-update-autoloads: t
 ;; End:
 #+end_src
+
+
+** Workspace management
+:PROPERTIES:
+:LAST_MODIFIED: [2026-12-10 Thu 08:15]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
+:CUSTOM_ID: workspace-management
+:header-args: :tangle config/workspace-management.el :comments noweb
+:END:
+
+#+begin_src emacs-lisp :comments no :eval no
+;;; workspace-management.el --- Workspace configuration -*- lexical-binding: t -*-
+#+end_src
+
+*** Tabspaces
+:PROPERTIES:
+:LAST_MODIFIED: [2026-12-10 Thu 08:19]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
+:CUSTOM_ID: tabspaces
+:END:
+
+#+begin_src emacs-lisp :comments no :eval no
+(use-package tabspaces
+  :after consult
+  :hook (tab-bar-mode . tabspaces-mode) 
+  :commands (tabspaces-switch-or-create-workspace
+             tabspaces-open-or-create-project-and-workspace)
+  :custom
+  (tabspaces-use-filtered-buffers-as-default t)
+  (tabspaces-default-tab "Default")
+  (tabspaces-remove-to-default t)
+  (tabspaces-include-buffers '("*scratch*"))
+  (tabspaces-initialize-project-with-todo t)
+  (tabspaces-todo-file-name "project-todo.org")
+  ;; sessions
+  (tabspaces-session t)
+  (tabspaces-session-auto-restore nil)
+  (tab-bar-new-tab-choice "*scratch*")
+	:config
+	;; Filter Buffers for Consult-Buffer
+	(with-eval-after-load 'consult
+		;; hide full buffer list (still available with "b" prefix)
+		(consult-customize consult--source-buffer :hidden t :default nil)
+		;; set consult-workspace buffer list
+		(add-to-list 'consult-buffer-sources 'consult--source-workspace)
+		)
+
+	(add-hook 'tabspaces-mode-hook #'my--consult-tabspaces)
+	(setopt tabspaces-session-project-session-store "~/.emacs.d/var/tabspaces-sessions/")
+  )
+#+end_src
+
+*** Workspace management footer
+:PROPERTIES:
+:LAST_MODIFIED: [2026-12-10 Thu 08:16]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
+:CUSTOM_ID: workspace-management-footer
+:END:
+#+begin_src emacs-lisp :comments no :eval no
+;; Local Variables:
+;; no-byte-compile: t
+;; no-native-compile: t
+;; no-update-autoloads: t
+;; End:
+;;; workspace-management.el ends here
+#+end_src
+
+
 
 ** Writing in emacs
 :PROPERTIES:
