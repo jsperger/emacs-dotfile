@@ -8,7 +8,7 @@
 	(expand-file-name "bin/python" lsp-bridge-venv-path)
   "Path to the python executable in the virtual environment for lsp-bridge.")
 
-(defun setup-lsp-bridge-env (venv-path)
+(defun my--setup-lsp-bridge-env (venv-path)
   "Set up a Python virtual environment at VENV-PATH with required packages."
   (let* ((env-path venv-path))
     (unless (file-exists-p (file-name-directory env-path))
