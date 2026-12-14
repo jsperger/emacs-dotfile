@@ -28,6 +28,13 @@
 	(add-hook 'tabspaces-mode-hook #'my--consult-tabspaces)
 	(setopt tabspaces-session-project-session-store "~/.emacs.d/var/tabspaces-sessions/")
   )
+  ;; disable tabspaces-mode when disabling tab-bar-mode
+  (defun my--tabspaces-follow-tab-bar ()
+    "Enable `tabspaces-mode' with `tab-bar-mode', disable it without."
+    (cond (tab-bar-mode (tabspaces-mode 1))
+          ((bound-and-true-p tabspaces-mode) (tabspaces-mode -1))))
+  (add-hook 'tab-bar-mode-hook #'my--tabspaces-follow-tab-bar)
+
 
 ;; Local Variables:
 ;; no-byte-compile: t

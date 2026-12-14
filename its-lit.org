@@ -6457,7 +6457,7 @@ Activities seems to be more of a session manager + window manager
 
 *** Tabspaces
 :PROPERTIES:
-:LAST_MODIFIED: [2026-12-13 Sun 22:33]
+:LAST_MODIFIED: [2026-12-13 Sun 23:11]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: tabspaces
 :END:
@@ -6491,6 +6491,13 @@ Activities seems to be more of a session manager + window manager
 	(add-hook 'tabspaces-mode-hook #'my--consult-tabspaces)
 	(setopt tabspaces-session-project-session-store "~/.emacs.d/var/tabspaces-sessions/")
   )
+  ;; disable tabspaces-mode when disabling tab-bar-mode
+  (defun my--tabspaces-follow-tab-bar ()
+    "Enable `tabspaces-mode' with `tab-bar-mode', disable it without."
+    (cond (tab-bar-mode (tabspaces-mode 1))
+          ((bound-and-true-p tabspaces-mode) (tabspaces-mode -1))))
+  (add-hook 'tab-bar-mode-hook #'my--tabspaces-follow-tab-bar)
+
 #+end_src
 
 *** Workspace management footer
