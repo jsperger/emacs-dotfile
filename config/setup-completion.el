@@ -66,8 +66,8 @@
    ;; Try `cape-dict' as an alternative.
   (setopt text-mode-ispell-word-completion nil)
 
-  (add-hook 'minibuffer-setup-hook #'corfu-enable-in-minibuffer)
-(defun corfu-enable-in-minibuffer ()
+  (add-hook 'minibuffer-setup-hook #'my--corfu-enable-in-minibuffer)
+(defun my--corfu-enable-in-minibuffer ()
   "Enable Corfu in the minibuffer if `completion-at-point' is bound."
   (when (where-is-internal #'completion-at-point (list (current-local-map)))
     ;; (setq-local corfu-auto nil) Enable/disable auto completion
@@ -75,7 +75,7 @@
 
   (with-eval-after-load 'evil-collection
     (advice-add 'evil-collection-corfu-setup :after
-                (defun resert-corfu-esc ()
+                (defun my--resert-corfu-esc ()
                   (general-def 'insert corfu-map "<escape>" 'nil))))
 
   (use-package corfu-history
