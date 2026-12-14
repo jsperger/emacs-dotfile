@@ -47,8 +47,8 @@
     `(:name "Recent File" :narrow (?r . "Recent File") ,@consult--source-project-file)
     "Like `consult--source-recent-file' but overridden the narrow key.")
 
-  (defun consult-delete-default-contents()
-    (remove-hook 'pre-command-hook 'consult-delete-default-contents)
+  (defun my--consult-delete-default-contents()
+    (remove-hook 'pre-command-hook 'my--consult-delete-default-contents)
     (cond ((member this-command '(self-insert-command))
            (delete-minibuffer-contents))
           (t (put-text-property (minibuffer-prompt-end) (point-max) 'face 'default))))
@@ -60,7 +60,7 @@
    :preview-key 'any
    consult-line
    :initial (when-let ((string (thing-at-point 'word)))
-              (add-hook 'pre-command-hook 'consult-delete-default-contents)
+              (add-hook 'pre-command-hook 'my--consult-delete-default-contents)
               (propertize string 'face 'shadow)
               )
    )
