@@ -6477,7 +6477,7 @@ Activities seems to be more of a session manager + window manager
 
 *** Tabspaces
 :PROPERTIES:
-:LAST_MODIFIED: [2026-12-13 Sun 23:11]
+:LAST_MODIFIED: [2026-12-14 Mon 09:50]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: tabspaces
 :END:
@@ -6499,7 +6499,7 @@ Activities seems to be more of a session manager + window manager
   (tabspaces-todo-file-name "project-todo.org")
   ;; sessions
   (tabspaces-session t)
-  (tabspaces-session-auto-restore nil)
+  (tabspaces-session-auto-restore t)
   (tab-bar-new-tab-choice "*scratch*")
 	:config
 	;; Isolate consult by workspace/tab; narrow with "o" for other tabs.

@@ -16,7 +16,7 @@
   (tabspaces-todo-file-name "project-todo.org")
   ;; sessions
   (tabspaces-session t)
-  (tabspaces-session-auto-restore nil)
+  (tabspaces-session-auto-restore t)
   (tab-bar-new-tab-choice "*scratch*")
 	:config
 	;; Isolate consult by workspace/tab; narrow with "o" for other tabs.
