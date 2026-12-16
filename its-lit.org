@@ -1647,7 +1647,7 @@ I really need to learn how to use =ediff= properly
 
 *** Built-in package configuration that were in a separate file for some reason
 :PROPERTIES:
-:LAST_MODIFIED: [2026-12-14 Mon 04:49]
+:LAST_MODIFIED: [2026-12-15 Tue 08:47]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: built-in-package-configuration-that-were-in-a-separate-file-for-some-reason
 :END:
@@ -1665,6 +1665,10 @@ I really need to learn how to use =ediff= properly
   :config
   (add-to-list 'find-file-not-found-functions 'my--make-directory-maybe nil #'eq)
   )
+
+(use-package frame
+  :ensure nil
+  :hook (elpaca-after-init . blink-cursor-mode))
 
 (use-package newcomment
   :ensure nil
@@ -5914,7 +5918,7 @@ installed already (e.g. via Homebrew).
 *** Reading package declarations
 :PROPERTIES:
 :CUSTOM_ID: reading-package-declarations
-:LAST_MODIFIED: [2026-12-14 Mon 01:18]
+:LAST_MODIFIED: [2026-12-15 Tue 08:47]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 #+begin_src emacs-lisp :tangle config/setup-reading.el
@@ -5955,6 +5959,11 @@ installed already (e.g. via Homebrew).
   (setopt emureader-enlarge-factor 1.1
           emureader-shrink-factor .9
           )
+  ;; blink-cursor-mode is global; skip starting a blink cycle in emureader buffers
+  (defun my--blink-cursor-start@inhibit-in-emureader (&rest _)
+    (derived-mode-p 'emureader-mode))
+  (advice-add 'blink-cursor-start :before-until
+              #'my--blink-cursor-start@inhibit-in-emureader)
   )
 
 (use-package focus

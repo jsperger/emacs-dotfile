@@ -35,6 +35,11 @@
   (setopt emureader-enlarge-factor 1.1
           emureader-shrink-factor .9
           )
+  ;; blink-cursor-mode is global; skip starting a blink cycle in emureader buffers
+  (defun my--blink-cursor-start@inhibit-in-emureader (&rest _)
+    (derived-mode-p 'emureader-mode))
+  (advice-add 'blink-cursor-start :before-until
+              #'my--blink-cursor-start@inhibit-in-emureader)
   )
 
 (use-package focus

@@ -188,6 +188,10 @@
   (add-to-list 'find-file-not-found-functions 'my--make-directory-maybe nil #'eq)
   )
 
+(use-package frame
+  :ensure nil
+  :hook (elpaca-after-init . blink-cursor-mode))
+
 (use-package newcomment
   :ensure nil
   :defer t
