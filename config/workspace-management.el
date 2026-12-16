@@ -20,19 +20,12 @@
   (tab-bar-new-tab-choice "*scratch*")
 	:config
 	;; Isolate consult by workspace/tab; narrow with "o" for other tabs.
-	(defun my--consult-tabspaces ()
-		"Isolate consult's buffer list only while tabspaces is active."
-		(setq consult-buffer-list-function
-					(if tabspaces-mode #'tabspaces-local-buffer-list #'buffer-list)))
-
 	(add-hook 'tabspaces-mode-hook #'my--consult-tabspaces)
+	;; Group ibuffer entries by workspace.
+	(add-hook 'ibuffer-hook #'my--tabspaces-ibuffer-group)
 	(setopt tabspaces-session-project-session-store "~/.emacs.d/var/tabspaces-sessions/")
   )
   ;; disable tabspaces-mode when disabling tab-bar-mode
-  (defun my--tabspaces-follow-tab-bar ()
-    "Enable `tabspaces-mode' with `tab-bar-mode', disable it without."
-    (cond (tab-bar-mode (tabspaces-mode 1))
-          ((bound-and-true-p tabspaces-mode) (tabspaces-mode -1))))
   (add-hook 'tab-bar-mode-hook #'my--tabspaces-follow-tab-bar)
 
 

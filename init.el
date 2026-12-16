@@ -130,6 +130,7 @@
 (require 'my-org-helpers)
 (require 'my-theme-helpers)
 (require 'my-vc-helpers)
+(require 'my-workspace-helpers)
 
 ;; General delcarations that can be handled by elpaca/use-package queueing
 (let ((config-dir (expand-file-name "config" user-emacs-directory)))

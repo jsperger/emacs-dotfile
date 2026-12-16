@@ -15,8 +15,8 @@ count of {{{word-count}}}.*
 :PROPERTIES:
 :TOC:      :include all :depth 4
 :CUSTOM_ID: detailed-outline
-:LAST_MODIFIED: [2026-03-23 Mon 18:39]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.50
+:LAST_MODIFIED: [2026-12-16 Wed 01:36]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 :CONTENTS:
 - [[#detailed-outline][Detailed Outline]]
@@ -212,6 +212,7 @@ count of {{{word-count}}}.*
   - [[#my-org-helpersel][my-org-helpers.el]]
   - [[#my-theme-helpersel][my-theme-helpers.el]]
   - [[#my-vc-helpersel][my-vc-helpers.el]]
+  - [[#my-workspace-helpersel][my-workspace-helpers.el]]
 - [[#appendices][Appendices]]
   - [[#local-variables][Local Variables]]
 :END:
@@ -781,7 +782,7 @@ mistakes in my configuration.
 *** Load configuration files
 :PROPERTIES:
 :CUSTOM_ID: load-configuration-files
-:LAST_MODIFIED: [2026-12-10 Thu 08:21]
+:LAST_MODIFIED: [2026-12-16 Wed 01:36]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 
@@ -809,6 +810,7 @@ mistakes in my configuration.
 (require 'my-org-helpers)
 (require 'my-theme-helpers)
 (require 'my-vc-helpers)
+(require 'my-workspace-helpers)
 
 ;; General delcarations that can be handled by elpaca/use-package queueing
 (let ((config-dir (expand-file-name "config" user-emacs-directory)))
@@ -6486,7 +6488,7 @@ Activities seems to be more of a session manager + window manager
 
 *** Tabspaces
 :PROPERTIES:
-:LAST_MODIFIED: [2026-12-14 Mon 09:50]
+:LAST_MODIFIED: [2026-12-16 Wed 01:36]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: tabspaces
 :END:
@@ -6512,19 +6514,12 @@ Activities seems to be more of a session manager + window manager
   (tab-bar-new-tab-choice "*scratch*")
 	:config
 	;; Isolate consult by workspace/tab; narrow with "o" for other tabs.
-	(defun my--consult-tabspaces ()
-		"Isolate consult's buffer list only while tabspaces is active."
-		(setq consult-buffer-list-function
-					(if tabspaces-mode #'tabspaces-local-buffer-list #'buffer-list)))
-
 	(add-hook 'tabspaces-mode-hook #'my--consult-tabspaces)
+	;; Group ibuffer entries by workspace.
+	(add-hook 'ibuffer-hook #'my--tabspaces-ibuffer-group)
 	(setopt tabspaces-session-project-session-store "~/.emacs.d/var/tabspaces-sessions/")
   )
   ;; disable tabspaces-mode when disabling tab-bar-mode
-  (defun my--tabspaces-follow-tab-bar ()
-    "Enable `tabspaces-mode' with `tab-bar-mode', disable it without."
-    (cond (tab-bar-mode (tabspaces-mode 1))
-          ((bound-and-true-p tabspaces-mode) (tabspaces-mode -1))))
   (add-hook 'tab-bar-mode-hook #'my--tabspaces-follow-tab-bar)
 
 #+end_src
@@ -7912,8 +7907,8 @@ and convert it to Org using the pandoc utility."
 
 ** my-vc-helpers.el
 :PROPERTIES:
-:LAST_MODIFIED: [2025-07-18 Fri 21:40]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.50
+:LAST_MODIFIED: [2026-12-16 Wed 01:36]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: my-vc-helpersel
 :END:
 #+begin_src emacs-lisp :tangle lisp/my-vc-helpers.el
@@ -7942,6 +7937,51 @@ For example: To unfold from a magit diff buffer, evaluate the following:
 
 (provide 'my-vc-helpers)
 ;;; my-vc-helpers.el ends here
+#+end_src
+
+** my-workspace-helpers.el
+:PROPERTIES:
+:CUSTOM_ID: my-workspace-helpersel
+:LAST_MODIFIED: [2026-12-16 Wed 01:36]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
+:END:
+#+begin_src emacs-lisp :tangle lisp/my-workspace-helpers.el
+;;; my-workspace-helpers.el --- Helper functions for tab workspaces -*- lexical-binding: t -*-
+
+(defvar tabspaces-mode)
+(defvar consult-buffer-list-function)
+(defvar ibuffer-filter-groups)
+(declare-function tabspaces-mode "tabspaces" (&optional arg))
+(declare-function tabspaces--buffer-list "tabspaces" (&optional frame tabnum))
+(declare-function tabspaces--list-tabspaces "tabspaces" ())
+(declare-function ibuffer-update "ibuffer" (arg &optional silent))
+
+(defun my--consult-tabspaces ()
+  "Isolate consult's buffer list only while tabspaces is active."
+  (setq consult-buffer-list-function
+        (if tabspaces-mode #'tabspaces-local-buffer-list #'buffer-list)))
+
+(defun my--tabspaces-follow-tab-bar ()
+  "Enable `tabspaces-mode' with `tab-bar-mode', disable it without."
+  (cond (tab-bar-mode (tabspaces-mode 1))
+        ((bound-and-true-p tabspaces-mode) (tabspaces-mode -1))))
+
+(defun my--tabspaces-ibuffer-group ()
+  "Group ibuffer entries by tabspaces workspace.
+A buffer in several workspaces is listed under the first one.  Buffers
+in no workspace fall through to ibuffer's built-in \"Default\" group."
+  (when (bound-and-true-p tabspaces-mode)
+    (setq ibuffer-filter-groups
+          (mapcar (lambda (tab)
+                    `(,tab (predicate . (memq (current-buffer)
+                                              (tabspaces--buffer-list
+                                               nil (tab-bar--tab-index-by-name ,tab))))))
+                  (tabspaces--list-tabspaces)))
+    ;; `ibuffer-hook' runs after the first listing, so redraw with the groups.
+    (ibuffer-update nil t)))
+
+(provide 'my-workspace-helpers)
+;;; my-workspace-helpers.el ends here
 #+end_src
 * Appendices
 :PROPERTIES:
