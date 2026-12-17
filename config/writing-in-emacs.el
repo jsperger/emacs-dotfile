@@ -15,13 +15,15 @@
 
 ;; [[file:../its-lit.org::#markdown-mode][Markdown mode:1]]
 (use-package markdown-mode
-  :mode ("[Rr][Ee][Aa][Dd][Mm][Ee]\\.[Mm][Dd]\\'" . gfm-mode)
-  ("\\.[Mm][Dd]" . markdown-mode)
+  ;; Each entry is prepended to `auto-mode-alist', so the README rule goes last
+  :mode (("\\.[Mm][Dd]\\'" . markdown-mode)
+         ("[Rr][Ee][Aa][Dd][Mm][Ee]\\.[Mm][Dd]\\'" . gfm-mode))
   :init (setq markdown-command "multimarkdown")
   :config
   (setopt markdown-fontify-code-blocks-natively t)
   :general
   (despot-def markdown-mode-map
+    :major-modes '(markdown-mode markdown-ts-mode)
     "RET"   'markdown-do
     "M-RET" 'markdown-insert-list-item
     "{"     'markdown-backward-paragraph

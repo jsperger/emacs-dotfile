@@ -6585,8 +6585,8 @@ Activities seems to be more of a session manager + window manager
 
 **** Markdown mode
 :PROPERTIES:
-:LAST_MODIFIED: [2025-10-26 Sun 03:12]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.50
+:LAST_MODIFIED: [2026-12-17 Thu 18:46]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: markdown-mode
 :END:
 
@@ -6594,13 +6594,15 @@ I wonder if I need to prevent the generic markdown hook from clashing with the
 specific readme -> github-flavored markdown mode hook.
 #+begin_src emacs-lisp
 (use-package markdown-mode
-  :mode ("[Rr][Ee][Aa][Dd][Mm][Ee]\\.[Mm][Dd]\\'" . gfm-mode)
-  ("\\.[Mm][Dd]" . markdown-mode)
+  ;; Each entry is prepended to `auto-mode-alist', so the README rule goes last
+  :mode (("\\.[Mm][Dd]\\'" . markdown-mode)
+         ("[Rr][Ee][Aa][Dd][Mm][Ee]\\.[Mm][Dd]\\'" . gfm-mode))
   :init (setq markdown-command "multimarkdown")
   :config
   (setopt markdown-fontify-code-blocks-natively t)
   :general
   (despot-def markdown-mode-map
+    :major-modes '(markdown-mode markdown-ts-mode)
     "RET"   'markdown-do
     "M-RET" 'markdown-insert-list-item
     "{"     'markdown-backward-paragraph
