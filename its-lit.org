@@ -1652,7 +1652,7 @@ I really need to learn how to use =ediff= properly
 
 *** Built-in package configuration that were in a separate file for some reason
 :PROPERTIES:
-:LAST_MODIFIED: [2026-12-15 Tue 08:47]
+:LAST_MODIFIED: [2026-12-17 Thu 18:46]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: built-in-package-configuration-that-were-in-a-separate-file-for-some-reason
 :END:
@@ -1741,7 +1741,10 @@ I really need to learn how to use =ediff= properly
 
 (use-package tab-bar
   :ensure nil
-  :hook (elpaca-after-init . tab-bar-mode))
+  :hook (elpaca-after-init . tab-bar-mode)
+  :custom
+  (tab-bar-tab-hints t "Number the tabs")
+   )
 
 (use-package winner
   :ensure nil

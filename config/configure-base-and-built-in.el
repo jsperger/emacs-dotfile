@@ -261,7 +261,10 @@
 
 (use-package tab-bar
   :ensure nil
-  :hook (elpaca-after-init . tab-bar-mode))
+  :hook (elpaca-after-init . tab-bar-mode)
+  :custom
+  (tab-bar-tab-hints t "Number the tabs")
+   )
 
 (use-package winner
   :ensure nil
