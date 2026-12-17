@@ -1595,7 +1595,7 @@ I really need to learn how to use =ediff= properly
 *** Treesitter
 :PROPERTIES:
 :CUSTOM_ID: treesitter
-:LAST_MODIFIED: [2026-11-23 Mon 13:17]
+:LAST_MODIFIED: [2026-12-17 Thu 18:46]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 
@@ -1623,7 +1623,10 @@ I really need to learn how to use =ediff= properly
     (add-to-list 'treesit-language-source-alist source t))
   (setopt
    treesit-auto-install-grammar 'always
-   treesit-enabled-modes t))
+   treesit-enabled-modes t)
+  ;; Prefer the `markdown-mode' package over the built-in `markdown-ts-mode'
+  (setq major-mode-remap-alist
+        (delete '(markdown-mode . markdown-ts-mode) major-mode-remap-alist)))
 #+end_src
 
 #+RESULTS:

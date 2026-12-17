@@ -171,7 +171,10 @@
     (add-to-list 'treesit-language-source-alist source t))
   (setopt
    treesit-auto-install-grammar 'always
-   treesit-enabled-modes t))
+   treesit-enabled-modes t)
+  ;; Prefer the `markdown-mode' package over the built-in `markdown-ts-mode'
+  (setq major-mode-remap-alist
+        (delete '(markdown-mode . markdown-ts-mode) major-mode-remap-alist)))
 ;; Treesitter:1 ends here
 
 ;; [[file:../its-lit.org::#built-in-package-configuration-that-were-in-a-separate-file-for-some-reason][Built-in package configuration that were in a separate file for some reason:1]]
