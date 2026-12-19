@@ -59,6 +59,7 @@
    agent-shell-dot-subdir-function #'my--agent-shell-dot-subdir
    agent-shell-file-completion-enabled t
    agent-shell-command-completion-enabled t
+   agent-shell-context-sources '(region)
    agent-shell-mcp-servers
    `(((name . "elisp-dev")
       (command . ,(mcp-server-lib-installed-script-path))

@@ -5145,8 +5145,8 @@ TODO: Prune evil config, seems like it has a lot of accumulated cruft.
 ** setup-llm.el
 :PROPERTIES:
 :CUSTOM_ID: setup-llmel
-:LAST_MODIFIED: [2026-10-29 Thu 07:59]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.1
+:LAST_MODIFIED: [2026-12-19 Sat 04:18]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 
 Customize =mcp-server-lib= to use =no-littering='s directory otherwise it defaults
@@ -5214,6 +5214,7 @@ to installing its helper script to the root of the emacs user directory.
    agent-shell-dot-subdir-function #'my--agent-shell-dot-subdir
    agent-shell-file-completion-enabled t
    agent-shell-command-completion-enabled t
+   agent-shell-context-sources '(region)
    agent-shell-mcp-servers
    `(((name . "elisp-dev")
       (command . ,(mcp-server-lib-installed-script-path))
