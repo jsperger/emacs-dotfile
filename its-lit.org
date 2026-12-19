@@ -5373,7 +5373,7 @@ No need to depend on =llm= explicitly. Ellama is complementary to gptel I just h
 *** Language server (lsp-bridge)
 :PROPERTIES:
 :CUSTOM_ID: language-server-lsp-bridge
-:LAST_MODIFIED: [2026-12-14 Mon 08:33]
+:LAST_MODIFIED: [2026-12-19 Sat 00:05]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 
@@ -5408,6 +5408,8 @@ No need to depend on =llm= explicitly. Ellama is complementary to gptel I just h
               "ld" 'lsp-bridge-popup-documentation
               "lp" 'lsp-bridge-peek
               "lP" 'lsp-bridge-peek-abort
+              "lj" 'lsp-bridge-peek-jump
+              "lJ" 'lsp-bridge-peek-jump-back
               )
   )
 

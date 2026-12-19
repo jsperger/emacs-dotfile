@@ -30,6 +30,8 @@
               "ld" 'lsp-bridge-popup-documentation
               "lp" 'lsp-bridge-peek
               "lP" 'lsp-bridge-peek-abort
+              "lj" 'lsp-bridge-peek-jump
+              "lJ" 'lsp-bridge-peek-jump-back
               )
   )
 
