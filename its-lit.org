@@ -5291,8 +5291,8 @@ to installing its helper script to the root of the emacs user directory.
 
 *** LLM unused config
 :PROPERTIES:
-:LAST_MODIFIED: [2026-10-29 Thu 05:44]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.1
+:LAST_MODIFIED: [2026-12-20 Sun 02:55]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: llm-unused-config
 :END:
 
@@ -5325,7 +5325,6 @@ No need to depend on =llm= explicitly. Ellama is complementary to gptel I just h
     :key (auth-source-pick-first-password
 	  :host "api.anthropic.com"
 	  :user "apikey")
-    :chat-model "claude-3-7-sonnet-20250219"
     )
    )
   :config
@@ -6588,7 +6587,7 @@ Activities seems to be more of a session manager + window manager
 
 **** Markdown mode
 :PROPERTIES:
-:LAST_MODIFIED: [2026-12-17 Thu 18:46]
+:LAST_MODIFIED: [2026-12-20 Sun 03:14]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: markdown-mode
 :END:
@@ -6683,6 +6682,24 @@ specific readme -> github-flavored markdown mode hook.
     "M-j"      'markdown-move-down
     "M-k"      'markdown-move-up
     "M-l"      'markdown-demote)
+  )
+
+
+;; Preview github-flavored markdown
+(use-package grip-mode
+  :hook (gfm-mode)
+  :custom
+  (grip-command 'go-grip "Use go-grip to avoid using github API for rendering")
+  (grip-preview-in-webkit t "Use embedded webkit to preview")
+  :config
+  (let ((credential (auth-source-user-and-password "api.github.com")))
+  (setopt grip-github-user (car credential)
+        grip-github-password (cadr credential)))
+  )
+
+;; math rendering
+(use-package latex-to-svg-for-markdown
+  :hook (markdown-mode . latex-to-svg-for-markdown-mode)
   )
 #+end_src
 

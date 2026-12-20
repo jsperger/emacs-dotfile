@@ -102,6 +102,24 @@
     "M-k"      'markdown-move-up
     "M-l"      'markdown-demote)
   )
+
+
+;; Preview github-flavored markdown
+(use-package grip-mode
+  :hook (gfm-mode)
+  :custom
+  (grip-command 'go-grip "Use go-grip to avoid using github API for rendering")
+  (grip-preview-in-webkit t "Use embedded webkit to preview")
+  :config
+  (let ((credential (auth-source-user-and-password "api.github.com")))
+  (setopt grip-github-user (car credential)
+        grip-github-password (cadr credential)))
+  )
+
+;; math rendering
+(use-package latex-to-svg-for-markdown
+  :hook (markdown-mode . latex-to-svg-for-markdown-mode)
+  )
 ;; Markdown mode:1 ends here
 
 ;; [[file:../its-lit.org::auctex][auctex]]
