@@ -6587,7 +6587,7 @@ Activities seems to be more of a session manager + window manager
 
 **** Markdown mode
 :PROPERTIES:
-:LAST_MODIFIED: [2026-12-20 Sun 03:14]
+:LAST_MODIFIED: [2026-12-22 Tue 21:10]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: markdown-mode
 :END:
@@ -6700,6 +6700,11 @@ specific readme -> github-flavored markdown mode hook.
 ;; math rendering
 (use-package latex-to-svg-for-markdown
   :hook (markdown-mode . latex-to-svg-for-markdown-mode)
+  :custom
+  (latex-to-svg-backend-latex-program "dvilualatex"
+                                      "LuaLaTeX with DVI output, which the dvisvgm pipeline needs")
+  (latex-to-svg-backend-preamble-packages "\\usepackage{unicode-math}"
+                                          "OpenType math fonts and Unicode math input")
   )
 #+end_src
 

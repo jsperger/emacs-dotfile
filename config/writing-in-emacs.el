@@ -119,6 +119,11 @@
 ;; math rendering
 (use-package latex-to-svg-for-markdown
   :hook (markdown-mode . latex-to-svg-for-markdown-mode)
+  :custom
+  (latex-to-svg-backend-latex-program "dvilualatex"
+                                      "LuaLaTeX with DVI output, which the dvisvgm pipeline needs")
+  (latex-to-svg-backend-preamble-packages "\\usepackage{unicode-math}"
+                                          "OpenType math fonts and Unicode math input")
   )
 ;; Markdown mode:1 ends here
 
