@@ -1,62 +1,33 @@
 ;;; my-agent-planning-relay.el --- Cross-provider spec/plan drafting relay -*- lexical-binding: t -*-
 
-(require 'agent-shell)
-(require 'map)
+(require 'my-agent-relay)
 (require 'project)
 
-(defun my--agent-planning-relay-when-ready (buf fn)
-  "Call FN once agent-shell BUF has finished initializing."
-  (if (agent-shell-initialized-p :shell-buffer buf)
-      (funcall fn)
-    (let (sub)
-      (setq sub (agent-shell-subscribe-to
-                 :shell-buffer buf :event 'init-finished
-                 :on-event (lambda (_)
-                             (agent-shell-unsubscribe :subscription sub)
-                             (funcall fn)))))))
+(defcustom my-agent-planning-relay-writer 'claude-code
+  "Identifier of the agent that writes the spec and plan.
+Any `:identifier' from `agent-shell-agent-configs', e.g. `claude-code',
+`codex' or `gemini-cli'."
+  :type 'symbol
+  :group 'agent-shell)
 
-(defun my--agent-planning-relay-send-then (buf prompt fn)
-  "Submit PROMPT to agent-shell BUF; call FN when the turn ends normally."
-  (let (sub)
-    (setq sub (agent-shell-subscribe-to
-               :shell-buffer buf :event 'turn-complete
-               :on-event
-               (lambda (event)
-                 (agent-shell-unsubscribe :subscription sub)
-                 (let ((reason (map-nested-elt event '(:data :stop-reason))))
-                   (if (equal reason "end_turn")
-                       (funcall fn)
-                     (message "Planning relay stopped in %s: %s"
-                              (buffer-name buf) reason))))))
-    (agent-shell-insert :text prompt :submit t :no-focus t :shell-buffer buf)))
+(defcustom my-agent-planning-relay-reviewer 'codex
+  "Identifier of the agent that reviews the spec and plan.
+See `my-agent-planning-relay-writer'."
+  :type 'symbol
+  :group 'agent-shell)
 
-(defun my--agent-planning-relay-chain (steps)
-  "Run STEPS, a list of (BUFFER . PROMPT), one after another."
-  (when-let* ((step (car steps)))
-    (my--agent-planning-relay-when-ready
-     (car step)
-     (lambda ()
-       (my--agent-planning-relay-send-then
-        (car step) (cdr step)
-        (lambda () (my--agent-planning-relay-chain (cdr steps))))))))
-
-(defun my--agent-planning-relay-run (root topic slug)
-  "Have Claude draft a spec and plan for TOPIC in ROOT, with Codex reviewing.
-SLUG names the files under docs/superpowers/."
+(defun my--agent-planning-relay-run (root topic slug writer-config reviewer-config)
+  "Draft a spec and plan for TOPIC in ROOT, reviewing each draft.
+The agent from WRITER-CONFIG writes; the one from REVIEWER-CONFIG
+reviews.  SLUG names the files under docs/superpowers/."
   (let* ((stem (format "%s-%s" (format-time-string "%Y-%m-%d") slug))
          (spec (format "docs/superpowers/specs/%s.md" stem))
          (plan (format "docs/superpowers/plans/%s.md" stem))
          (rev1 (format "docs/superpowers/reviews/%s-spec.md" stem))
          (rev2 (format "docs/superpowers/reviews/%s-plan.md" stem))
-         ;; `agent-shell--new-shell' always starts a fresh session, so
-         ;; `agent-shell-session-strategy' doesn't prompt.
-         (author (agent-shell--new-shell
-                  :location root
-                  :config (agent-shell-anthropic-make-claude-code-config)))
-         (reviewer (agent-shell--new-shell
-                    :location root
-                    :config (agent-shell-openai-make-codex-config))))
-    (my--agent-planning-relay-chain
+         (author (my--agent-relay-new-shell root writer-config))
+         (reviewer (my--agent-relay-new-shell root reviewer-config)))
+    (my--agent-relay-chain
      `((,author
         . ,(format "Draft the spec for: %s\n\nWrite it to %s."
                    topic spec))
@@ -77,18 +48,23 @@ SLUG names the files under docs/superpowers/."
   (let ((words (split-string (downcase text) "[^[:alnum:]]+" t)))
     (string-join (seq-take words 5) "-")))
 
+(defvar-local my--agent-planning-relay-configs nil
+  "Compose buffer's (WRITER-CONFIG . REVIEWER-CONFIG).")
+
 (defun my--agent-planning-relay-submit ()
   "Start the planning relay with the compose buffer's text."
   (interactive)
   (let ((topic (string-trim (buffer-string)))
-        (root default-directory))
+        (root default-directory)
+        (configs my--agent-planning-relay-configs))
     (when (string-empty-p topic)
       (user-error "Write what the spec is for first"))
     (let ((slug (read-string
                  "File slug: "
                  (my--agent-planning-relay-default-slug topic))))
       (quit-window t)
-      (my--agent-planning-relay-run root topic slug))))
+      (my--agent-planning-relay-run root topic slug
+                                    (car configs) (cdr configs)))))
 
 (defun my--agent-planning-relay-cancel ()
   "Discard the planning relay compose buffer."
@@ -103,24 +79,33 @@ SLUG names the files under docs/superpowers/."
   "Minor mode for writing the planning relay's first instruction."
   :lighter " Relay")
 
-(defun my--agent-planning-relay ()
+(defun my--agent-planning-relay (&optional pick)
   "Open an org buffer to describe the spec, then start the planning relay.
-Claude drafts the spec and plan; Codex reviews each.  Submit with
+`my-agent-planning-relay-writer' drafts the spec and plan and
+`my-agent-planning-relay-reviewer' reviews each.  With prefix arg PICK,
+choose both agents for this run.  Submit with
 \\<my--agent-planning-relay-compose-mode-map>\\[my--agent-planning-relay-submit], \
 cancel with \\[my--agent-planning-relay-cancel]."
-  (interactive)
-  (let ((root (project-root (project-current t)))
-        (buf (generate-new-buffer "*planning-relay*")))
+  (interactive "P")
+  (let* ((root (project-root (project-current t)))
+         (configs (my--agent-relay-read-configs
+                   pick "Writer" "Reviewer"
+                   my-agent-planning-relay-writer
+                   my-agent-planning-relay-reviewer))
+         (buf (generate-new-buffer "*planning-relay*")))
     (with-current-buffer buf
       (org-mode)
       (setq default-directory root)
+      (setq my--agent-planning-relay-configs configs)
       (my--agent-planning-relay-compose-mode 1)
       (setq header-line-format
             (substitute-command-keys
-             (format "Spec for %s — \\<my--agent-planning-relay-compose-mode-map>\
-\\[my--agent-planning-relay-submit] start relay, \
+             (format "Spec for %s (%s writes, %s reviews) — \\<my--agent-planning-relay-compose-mode-map>\
+\\[my--agent-planning-relay-submit] start, \
 \\[my--agent-planning-relay-cancel] cancel"
-                     (abbreviate-file-name root)))))
+                     (abbreviate-file-name root)
+                     (map-elt (car configs) :mode-line-name)
+                     (map-elt (cdr configs) :mode-line-name)))))
     (pop-to-buffer buf)))
 
 (provide 'my-agent-planning-relay)

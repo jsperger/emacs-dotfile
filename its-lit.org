@@ -5145,7 +5145,7 @@ TODO: Prune evil config, seems like it has a lot of accumulated cruft.
 ** setup-llm.el
 :PROPERTIES:
 :CUSTOM_ID: setup-llmel
-:LAST_MODIFIED: [2026-12-23 Wed 11:55]
+:LAST_MODIFIED: [2026-12-23 Wed 13:32]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 
@@ -5209,6 +5209,8 @@ to installing its helper script to the root of the emacs user directory.
   :config
   (require 'my-llm-helpers)
   (require 'my-agent-planning-relay)
+  (require 'my-agent-implementation-relay)
+  (require 'my-agent-shell-freehand)
   (unless mcp-server-lib--running
     (mcp-server-lib-start))
   (setopt
@@ -5246,6 +5248,7 @@ to installing its helper script to the root of the emacs user directory.
   (tyrant-def
     "ag" 'agent-shell-google-start-gemini
     "ac" 'agent-shell-anthropic-start-claude-code
+    "ah" 'my--agent-shell-freehand-start
     "ai" (cons "agent-shell" (make-sparse-keymap))
     "aii" 'agent-shell
     "ait" 'agent-shell-toggle
@@ -5255,6 +5258,7 @@ to installing its helper script to the root of the emacs user directory.
     "aiw" 'agent-shell-new-worktree-shell
     "aih" 'agent-shell-help-menu
     "aip" 'my--agent-planning-relay
+    "aie" 'my--agent-implementation-relay
     )
   (despot-def agent-shell-mode-map
     "h" 'agent-shell-help-menu
@@ -7821,30 +7825,52 @@ the project itself."
 ;;; my-llm-helpers.el ends here
 #+end_src
 
-** my-agent-planning-relay.el
+** my-agent-relay.el
 :PROPERTIES:
-:CUSTOM_ID: my-agent-planning-relayel
-:LAST_MODIFIED: [2026-12-23 Wed 12:35]
+:CUSTOM_ID: my-agent-relayel
+:LAST_MODIFIED: [2026-12-23 Wed 13:32]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
-Relay spec and plan drafting between two agents from different
-providers: Claude Code writes, Codex reviews. Reviews go to files so the
-author reads them directly instead of getting pasted text. Each step
-waits for the previous agent's turn to finish. A cancelled or failed
-turn stops the relay.
+Shared machinery for relaying work between two agent-shell agents, used
+by the planning and implementation relays. Each step waits for the
+previous agent's turn to finish, and the next prompt also includes that
+agent's last message (the text after its final tool call). A cancelled
+or failed turn stops the relay.
 
-`my--agent-planning-relay' opens an org scratch buffer for the first
-instruction; =C-c C-c= asks for a file slug and starts the relay,
-=C-c C-k= cancels.
-
-#+begin_src emacs-lisp :tangle lisp/my-agent-planning-relay.el
-;;; my-agent-planning-relay.el --- Cross-provider spec/plan drafting relay -*- lexical-binding: t -*-
+#+begin_src emacs-lisp :tangle lisp/my-agent-relay.el
+;;; my-agent-relay.el --- Relay prompts between agent-shell agents -*- lexical-binding: t -*-
 
 (require 'agent-shell)
 (require 'map)
-(require 'project)
 
-(defun my--agent-planning-relay-when-ready (buf fn)
+(defun my--agent-relay-config (identifier)
+  "Return the agent-shell config whose `:identifier' is IDENTIFIER."
+  (or (seq-find (lambda (config)
+                  (eq (map-elt config :identifier) identifier))
+                (mapcar (lambda (entry)
+                          (if (functionp entry) (funcall entry) entry))
+                        (if (functionp agent-shell-agent-configs)
+                            (funcall agent-shell-agent-configs)
+                          agent-shell-agent-configs)))
+      (user-error "No agent-shell config with identifier `%s'" identifier)))
+
+(defun my--agent-relay-read-configs (pick first-role second-role first second)
+  "Return (FIRST-CONFIG . SECOND-CONFIG) for a relay.
+With PICK, prompt for each, naming FIRST-ROLE and SECOND-ROLE.
+Otherwise look up identifiers FIRST and SECOND."
+  (if pick
+      (cons (agent-shell-select-config :prompt (format "%s agent: " first-role))
+            (agent-shell-select-config :prompt (format "%s agent: " second-role)))
+    (cons (my--agent-relay-config first)
+          (my--agent-relay-config second))))
+
+(defun my--agent-relay-new-shell (root config)
+  "Start a fresh agent-shell for CONFIG in ROOT and return its buffer."
+  ;; `agent-shell--new-shell' always starts a new session, so
+  ;; `agent-shell-session-strategy' doesn't prompt.
+  (agent-shell--new-shell :location root :config config))
+
+(defun my--agent-relay-when-ready (buf fn)
   "Call FN once agent-shell BUF has finished initializing."
   (if (agent-shell-initialized-p :shell-buffer buf)
       (funcall fn)
@@ -7855,48 +7881,121 @@ instruction; =C-c C-c= asks for a file slug and starts the relay,
                              (agent-shell-unsubscribe :subscription sub)
                              (funcall fn)))))))
 
-(defun my--agent-planning-relay-send-then (buf prompt fn)
-  "Submit PROMPT to agent-shell BUF; call FN when the turn ends normally."
-  (let (sub)
-    (setq sub (agent-shell-subscribe-to
-               :shell-buffer buf :event 'turn-complete
-               :on-event
-               (lambda (event)
-                 (agent-shell-unsubscribe :subscription sub)
-                 (let ((reason (map-nested-elt event '(:data :stop-reason))))
-                   (if (equal reason "end_turn")
-                       (funcall fn)
-                     (message "Planning relay stopped in %s: %s"
-                              (buffer-name buf) reason))))))
+(defun my--agent-relay-send-then (buf prompt fn)
+  "Submit PROMPT to agent-shell BUF; call FN when the turn ends normally.
+FN receives the agent's last message: the text it streamed after its
+final tool call."
+  (let (chunks after-tool subs)
+    (setq subs
+          (list
+           (agent-shell-subscribe-to
+            :shell-buffer buf :event 'tool-call-update
+            :on-event (lambda (_) (setq after-tool t)))
+           (agent-shell-subscribe-to
+            :shell-buffer buf :event 'agent-message-chunk
+            :on-event
+            (lambda (event)
+              (when-let* ((text (map-nested-elt event '(:data :text-chunk))))
+                (when after-tool
+                  (setq chunks nil after-tool nil))
+                (push text chunks))))
+           (agent-shell-subscribe-to
+            :shell-buffer buf :event 'turn-complete
+            :on-event
+            (lambda (event)
+              (dolist (sub subs)
+                (agent-shell-unsubscribe :subscription sub))
+              (let ((reason (map-nested-elt event '(:data :stop-reason))))
+                (if (equal reason "end_turn")
+                    ;; A turn that ends on a tool call has no last message.
+                    (funcall fn (if after-tool
+                                    ""
+                                  (string-trim
+                                   (apply #'concat (nreverse chunks)))))
+                  (message "Agent relay stopped in %s: %s"
+                           (buffer-name buf) reason)))))))
     (agent-shell-insert :text prompt :submit t :no-focus t :shell-buffer buf)))
 
-(defun my--agent-planning-relay-chain (steps)
-  "Run STEPS, a list of (BUFFER . PROMPT), one after another."
-  (when-let* ((step (car steps)))
-    (my--agent-planning-relay-when-ready
-     (car step)
-     (lambda ()
-       (my--agent-planning-relay-send-then
-        (car step) (cdr step)
-        (lambda () (my--agent-planning-relay-chain (cdr steps))))))))
+(defun my--agent-relay-with-reply (prompt reply)
+  "Return PROMPT followed by the other agent's REPLY, if any."
+  (if (string-empty-p reply)
+      prompt
+    (format "%s\n\nThe other agent's last message:\n\n\"\"\"\n%s\n\"\"\""
+            prompt reply)))
 
-(defun my--agent-planning-relay-run (root topic slug)
-  "Have Claude draft a spec and plan for TOPIC in ROOT, with Codex reviewing.
-SLUG names the files under docs/superpowers/."
+(defun my--agent-relay-chain (steps &optional reply)
+  "Run STEPS, a list of (BUFFER . PROMPT), one after another.
+PROMPT is a string, or a function called with the previous agent's
+last message that returns the prompt, or nil to stop the relay.  Each
+prompt after the first also carries the previous agent's REPLY."
+  (when-let* ((step (car steps)))
+    (let* ((reply (or reply ""))
+           (prompt (if (functionp (cdr step))
+                       (funcall (cdr step) reply)
+                     (cdr step))))
+      (if (not prompt)
+          (message "Agent relay stopped before %s" (buffer-name (car step)))
+        (my--agent-relay-when-ready
+         (car step)
+         (lambda ()
+           (my--agent-relay-send-then
+            (car step)
+            (my--agent-relay-with-reply prompt reply)
+            (lambda (next-reply)
+              (my--agent-relay-chain (cdr steps) next-reply)))))))))
+
+(provide 'my-agent-relay)
+;;; my-agent-relay.el ends here
+#+end_src
+
+** my-agent-planning-relay.el
+:PROPERTIES:
+:CUSTOM_ID: my-agent-planning-relayel
+:LAST_MODIFIED: [2026-12-23 Wed 13:32]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
+:END:
+Relay spec and plan drafting between two agents from different
+providers. By default Claude Code writes and Codex reviews; set
+`my-agent-planning-relay-writer' and `my-agent-planning-relay-reviewer'
+to other agent-shell identifiers to change that, or run the command with
+=C-u= to pick both agents for one run. Reviews go to files so the
+writer reads them directly.
+
+`my--agent-planning-relay' opens an org scratch buffer for the first
+instruction; =C-c C-c= asks for a file slug and starts the relay,
+=C-c C-k= cancels.
+
+#+begin_src emacs-lisp :tangle lisp/my-agent-planning-relay.el
+;;; my-agent-planning-relay.el --- Cross-provider spec/plan drafting relay -*- lexical-binding: t -*-
+
+(require 'my-agent-relay)
+(require 'project)
+
+(defcustom my-agent-planning-relay-writer 'claude-code
+  "Identifier of the agent that writes the spec and plan.
+Any `:identifier' from `agent-shell-agent-configs', e.g. `claude-code',
+`codex' or `gemini-cli'."
+  :type 'symbol
+  :group 'agent-shell)
+
+(defcustom my-agent-planning-relay-reviewer 'codex
+  "Identifier of the agent that reviews the spec and plan.
+See `my-agent-planning-relay-writer'."
+  :type 'symbol
+  :group 'agent-shell)
+
+(defun my--agent-planning-relay-run (root topic slug writer-config reviewer-config)
+  "Draft a spec and plan for TOPIC in ROOT, reviewing each draft.
+The agent from WRITER-CONFIG writes; the one from REVIEWER-CONFIG
+reviews.  SLUG names the files under docs/superpowers/."
   (let* ((stem (format "%s-%s" (format-time-string "%Y-%m-%d") slug))
          (spec (format "docs/superpowers/specs/%s.md" stem))
          (plan (format "docs/superpowers/plans/%s.md" stem))
          (rev1 (format "docs/superpowers/reviews/%s-spec.md" stem))
          (rev2 (format "docs/superpowers/reviews/%s-plan.md" stem))
-         ;; `agent-shell--new-shell' always starts a fresh session, so
-         ;; `agent-shell-session-strategy' doesn't prompt.
-         (author (agent-shell--new-shell
-                  :location root
-                  :config (agent-shell-anthropic-make-claude-code-config)))
-         (reviewer (agent-shell--new-shell
-                    :location root
-                    :config (agent-shell-openai-make-codex-config))))
-    (my--agent-planning-relay-chain
+         (author (my--agent-relay-new-shell root writer-config))
+         (reviewer (my--agent-relay-new-shell root reviewer-config)))
+    (my--agent-relay-chain
      `((,author
         . ,(format "Draft the spec for: %s\n\nWrite it to %s."
                    topic spec))
@@ -7917,18 +8016,23 @@ SLUG names the files under docs/superpowers/."
   (let ((words (split-string (downcase text) "[^[:alnum:]]+" t)))
     (string-join (seq-take words 5) "-")))
 
+(defvar-local my--agent-planning-relay-configs nil
+  "Compose buffer's (WRITER-CONFIG . REVIEWER-CONFIG).")
+
 (defun my--agent-planning-relay-submit ()
   "Start the planning relay with the compose buffer's text."
   (interactive)
   (let ((topic (string-trim (buffer-string)))
-        (root default-directory))
+        (root default-directory)
+        (configs my--agent-planning-relay-configs))
     (when (string-empty-p topic)
       (user-error "Write what the spec is for first"))
     (let ((slug (read-string
                  "File slug: "
                  (my--agent-planning-relay-default-slug topic))))
       (quit-window t)
-      (my--agent-planning-relay-run root topic slug))))
+      (my--agent-planning-relay-run root topic slug
+                                    (car configs) (cdr configs)))))
 
 (defun my--agent-planning-relay-cancel ()
   "Discard the planning relay compose buffer."
@@ -7943,28 +8047,270 @@ SLUG names the files under docs/superpowers/."
   "Minor mode for writing the planning relay's first instruction."
   :lighter " Relay")
 
-(defun my--agent-planning-relay ()
+(defun my--agent-planning-relay (&optional pick)
   "Open an org buffer to describe the spec, then start the planning relay.
-Claude drafts the spec and plan; Codex reviews each.  Submit with
+`my-agent-planning-relay-writer' drafts the spec and plan and
+`my-agent-planning-relay-reviewer' reviews each.  With prefix arg PICK,
+choose both agents for this run.  Submit with
 \\<my--agent-planning-relay-compose-mode-map>\\[my--agent-planning-relay-submit], \
 cancel with \\[my--agent-planning-relay-cancel]."
-  (interactive)
-  (let ((root (project-root (project-current t)))
-        (buf (generate-new-buffer "*planning-relay*")))
+  (interactive "P")
+  (let* ((root (project-root (project-current t)))
+         (configs (my--agent-relay-read-configs
+                   pick "Writer" "Reviewer"
+                   my-agent-planning-relay-writer
+                   my-agent-planning-relay-reviewer))
+         (buf (generate-new-buffer "*planning-relay*")))
     (with-current-buffer buf
       (org-mode)
       (setq default-directory root)
+      (setq my--agent-planning-relay-configs configs)
       (my--agent-planning-relay-compose-mode 1)
       (setq header-line-format
             (substitute-command-keys
-             (format "Spec for %s — \\<my--agent-planning-relay-compose-mode-map>\
-\\[my--agent-planning-relay-submit] start relay, \
+             (format "Spec for %s (%s writes, %s reviews) — \\<my--agent-planning-relay-compose-mode-map>\
+\\[my--agent-planning-relay-submit] start, \
 \\[my--agent-planning-relay-cancel] cancel"
-                     (abbreviate-file-name root)))))
+                     (abbreviate-file-name root)
+                     (map-elt (car configs) :mode-line-name)
+                     (map-elt (cdr configs) :mode-line-name)))))
     (pop-to-buffer buf)))
 
 (provide 'my-agent-planning-relay)
 ;;; my-agent-planning-relay.el ends here
+#+end_src
+
+** my-agent-implementation-relay.el
+:PROPERTIES:
+:CUSTOM_ID: my-agent-implementation-relayel
+:LAST_MODIFIED: [2026-12-23 Wed 13:32]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
+:END:
+Relay implementing a plan and reviewing the resulting PR between two
+agents. By default Claude Code implements and Codex reviews; set
+`my-agent-implementation-relay-implementer' and
+`my-agent-implementation-relay-reviewer' to change that, or run the
+command with =C-u= to pick both agents for one run.
+
+The PR number comes from the last =/pull/N= link in the implementer's
+final message; if there isn't one, the relay asks for it. A second
+review round is chosen up front so the relay can run unattended.
+Reviews are written under =docs/superpowers/reviews/= as absolute paths,
+so they resolve even if the implementer works in a worktree.
+
+#+begin_src emacs-lisp :tangle lisp/my-agent-implementation-relay.el
+;;; my-agent-implementation-relay.el --- Cross-provider implement/review relay -*- lexical-binding: t -*-
+
+(require 'my-agent-relay)
+(require 'project)
+
+(defcustom my-agent-implementation-relay-implementer 'claude-code
+  "Identifier of the agent that implements the plan and opens the PR.
+Any `:identifier' from `agent-shell-agent-configs', e.g. `claude-code',
+`codex' or `gemini-cli'."
+  :type 'symbol
+  :group 'agent-shell)
+
+(defcustom my-agent-implementation-relay-reviewer 'codex
+  "Identifier of the agent that reviews the PR.
+See `my-agent-implementation-relay-implementer'."
+  :type 'symbol
+  :group 'agent-shell)
+
+(defun my--agent-implementation-relay-pr-number (reply)
+  "Return the PR number from the last /pull/N link in REPLY.
+If there is none, ask; an empty answer returns nil."
+  (let ((start 0) number)
+    (while (string-match "/pull/\\([0-9]+\\)" reply start)
+      (setq number (match-string 1 reply)
+            start (match-end 0)))
+    (or number
+        (let ((answer (string-trim
+                       (read-string
+                        "No PR link in the implementer's reply. PR number (empty to stop): "))))
+          (unless (string-empty-p answer)
+            answer)))))
+
+(defun my--agent-implementation-relay-read-plan (root)
+  "Read a plan file, defaulting to the current buffer's file or ROOT's plans."
+  (let ((plans (expand-file-name "docs/superpowers/plans/" root)))
+    (expand-file-name
+     (read-file-name "Plan: "
+                     (if (file-directory-p plans) plans root)
+                     nil t
+                     (when-let* ((file buffer-file-name)
+                                 ((file-in-directory-p file plans)))
+                       (file-name-nondirectory file))))))
+
+(defun my--agent-implementation-relay (&optional pick)
+  "Have one agent implement a plan and open a PR while another reviews it.
+Asks for the plan file, the execution style and whether to run a second
+review round.  `my-agent-implementation-relay-implementer' implements
+and `my-agent-implementation-relay-reviewer' reviews.  With prefix arg
+PICK, choose both agents for this run."
+  (interactive "P")
+  (let* ((root (project-root (project-current t)))
+         (plan (my--agent-implementation-relay-read-plan root))
+         (style (completing-read "Execution: "
+                                 '("sub-agent driven" "native") nil t))
+         (second-round (y-or-n-p "Run a second review round? "))
+         (configs (my--agent-relay-read-configs
+                   pick "Implementer" "Reviewer"
+                   my-agent-implementation-relay-implementer
+                   my-agent-implementation-relay-reviewer))
+         (reviews (expand-file-name "docs/superpowers/reviews/" root))
+         (stem (file-name-base plan))
+         (rev1 (expand-file-name (format "%s-pr-review.md" stem) reviews))
+         (rev2 (expand-file-name (format "%s-pr-review-2.md" stem) reviews))
+         (implementer (my--agent-relay-new-shell root (car configs)))
+         (reviewer (my--agent-relay-new-shell root (cdr configs)))
+         (pr nil))
+    (my--agent-relay-chain
+     `((,implementer
+        . ,(format "Implement the plan %s using %s execution. Open a PR when you're finished."
+                   plan style))
+       (,reviewer
+        . ,(lambda (reply)
+             (when (setq pr (my--agent-implementation-relay-pr-number reply))
+               (format "Review PR #%s and write your findings to %s" pr rev1))))
+       (,implementer
+        . ,(format "Address review %s. Commit and push your changes when you're finished."
+                   rev1))
+       ,@(when second-round
+           `((,reviewer
+              . ,(lambda (_)
+                   (format "Review the revised PR #%s and write your findings to %s"
+                           pr rev2)))
+             (,implementer
+              . ,(format "Address review %s" rev2))))))))
+
+(provide 'my-agent-implementation-relay)
+;;; my-agent-implementation-relay.el ends here
+#+end_src
+
+** my-agent-shell-freehand.el
+:PROPERTIES:
+:CUSTOM_ID: my-agent-shell-freehandel
+:LAST_MODIFIED: [2026-12-23 Wed 13:32]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
+:END:
+[[https://github.com/microsoft/FreeHand][Freehand]] as an agent-shell agent, through its built-in ACP server
+(=freehand acp=). Freehand gives the model a ~200-word prompt, one bash
+tool, a per-turn meter, and a =transcript.json= it can edit to manage
+its own context.
+
+`my--agent-shell-freehand-start' starts a shell with
+`my-agent-shell-freehand-default-backend' (OpenAI through a ChatGPT
+sign-in, by default); with a prefix argument it asks which backend.
+Each backend passes per-process overrides ahead of =acp=, so Freehand's
+own default provider in =~/.freehand/config.json= doesn't matter.
+
+One-time setup for each backend, run in a terminal:
+
+| Backend             | Setup                                                     |
+|---------------------+-----------------------------------------------------------|
+| =openai-account=    | =freehand login= (browser sign-in to a ChatGPT plan)       |
+| =openai-api-key=    | =freehand login --key-env FREEHAND_OPENAI_API_KEY=          |
+| =anthropic-api-key= | =freehand login anthropic=                                |
+
+Anthropic has no account option: Freehand can't use Claude
+subscriptions. The OpenAI API key is saved under its own name because
+whenever a ChatGPT sign-in exists, Freehand uses it for OpenAI unless
+the session names a key variable other than =OPENAI_API_KEY=.
+
+#+begin_src emacs-lisp :tangle lisp/my-agent-shell-freehand.el
+;;; my-agent-shell-freehand.el --- Freehand as an agent-shell agent -*- lexical-binding: t -*-
+
+(require 'agent-shell)
+
+(defcustom my-agent-shell-freehand-openai-key-env "FREEHAND_OPENAI_API_KEY"
+  "Variable naming the OpenAI API key for the `openai-api-key' backend.
+Freehand looks it up in the environment, then among keys saved with
+`freehand login --key-env NAME'.  It must not be OPENAI_API_KEY, or a
+ChatGPT sign-in takes precedence over the key."
+  :type 'string
+  :group 'agent-shell)
+
+(defun my--agent-shell-freehand-backends ()
+  "Return the Freehand backends as (ID LABEL ARGS SETUP) lists.
+ARGS are the overrides passed to `freehand' ahead of `acp'; SETUP is
+the one-time sign-in command."
+  `((openai-account "OpenAI (ChatGPT sign-in)"
+                    ("--provider" "openai-responses")
+                    "freehand login")
+    (openai-api-key "OpenAI (API key)"
+                    ("--provider" "openai-responses"
+                     "--api-key-env" ,my-agent-shell-freehand-openai-key-env)
+                    ,(concat "freehand login --key-env "
+                             my-agent-shell-freehand-openai-key-env))
+    (anthropic-api-key "Anthropic (API key)"
+                       ("--provider" "anthropic")
+                       "freehand login anthropic")))
+
+(defcustom my-agent-shell-freehand-default-backend 'openai-account
+  "Freehand backend `my--agent-shell-freehand-start' uses by default."
+  :type '(choice (const :tag "OpenAI, ChatGPT sign-in" openai-account)
+                 (const :tag "OpenAI, API key" openai-api-key)
+                 (const :tag "Anthropic, API key" anthropic-api-key))
+  :group 'agent-shell)
+
+(defcustom my-agent-shell-freehand-extra-args nil
+  "Extra arguments passed to `freehand' ahead of `acp'.
+For example (\"--model\" \"gpt-6.1-sol\" \"--effort\" \"high\").  They
+apply to every backend, so a model chosen here should match the
+provider.  When nil, Freehand uses its configured model and effort."
+  :type '(repeat string)
+  :group 'agent-shell)
+
+(defun my--agent-shell-freehand-make-config (backend)
+  "Return an agent-shell config running Freehand with BACKEND.
+BACKEND is a symbol from `my--agent-shell-freehand-backends'."
+  (pcase-let* ((`(,_ ,label ,args ,setup)
+                (or (assq backend (my--agent-shell-freehand-backends))
+                    (user-error "Unknown Freehand backend: %s" backend)))
+               (params (append args my-agent-shell-freehand-extra-args
+                               '("acp"))))
+    (agent-shell-make-agent-config
+     :identifier 'freehand
+     :mode-line-name (format "Freehand[%s]" label)
+     :buffer-name (format "Freehand %s" label)
+     :shell-prompt "Freehand> "
+     :shell-prompt-regexp "Freehand> "
+     :client-maker
+     (lambda (buffer)
+       (agent-shell--make-acp-client
+        :command "freehand"
+        :command-params params
+        :environment-variables
+        (agent-shell-make-environment-variables :inherit-env t)
+        :context-buffer buffer))
+     :install-instructions
+     (format "Install with `uv tool install freehand-ai', then sign in: `%s'."
+             setup))))
+
+;;;###autoload
+(defun my--agent-shell-freehand-start (&optional choose)
+  "Start a Freehand agent shell.
+Uses `my-agent-shell-freehand-default-backend'.  With prefix argument
+CHOOSE, ask which backend to use."
+  (interactive "P")
+  (let* ((backends (my--agent-shell-freehand-backends))
+         (backend
+          (if choose
+              (let* ((choices (mapcar (lambda (b) (cons (nth 1 b) (car b)))
+                                      backends))
+                     (default (nth 1 (assq my-agent-shell-freehand-default-backend
+                                           backends))))
+                (alist-get (completing-read
+                            (format-prompt "Freehand backend" default)
+                            choices nil t nil nil default)
+                           choices nil nil #'equal))
+            my-agent-shell-freehand-default-backend)))
+    (agent-shell--dwim :config (my--agent-shell-freehand-make-config backend)
+                       :new-shell t)))
+
+(provide 'my-agent-shell-freehand)
+;;; my-agent-shell-freehand.el ends here
 #+end_src
 
 ** my-org-helpers.el

@@ -54,6 +54,8 @@
   :config
   (require 'my-llm-helpers)
   (require 'my-agent-planning-relay)
+  (require 'my-agent-implementation-relay)
+  (require 'my-agent-shell-freehand)
   (unless mcp-server-lib--running
     (mcp-server-lib-start))
   (setopt
@@ -91,6 +93,7 @@
   (tyrant-def
     "ag" 'agent-shell-google-start-gemini
     "ac" 'agent-shell-anthropic-start-claude-code
+    "ah" 'my--agent-shell-freehand-start
     "ai" (cons "agent-shell" (make-sparse-keymap))
     "aii" 'agent-shell
     "ait" 'agent-shell-toggle
@@ -100,6 +103,7 @@
     "aiw" 'agent-shell-new-worktree-shell
     "aih" 'agent-shell-help-menu
     "aip" 'my--agent-planning-relay
+    "aie" 'my--agent-implementation-relay
     )
   (despot-def agent-shell-mode-map
     "h" 'agent-shell-help-menu
