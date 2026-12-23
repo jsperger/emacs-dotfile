@@ -53,6 +53,7 @@
   :after mcp-server-lib
   :config
   (require 'my-llm-helpers)
+  (require 'my-agent-planning-relay)
   (unless mcp-server-lib--running
     (mcp-server-lib-start))
   (setopt
@@ -98,6 +99,7 @@
     "aif" 'agent-shell-send-current-file
     "aiw" 'agent-shell-new-worktree-shell
     "aih" 'agent-shell-help-menu
+    "aip" 'my--agent-planning-relay
     )
   (despot-def agent-shell-mode-map
     "h" 'agent-shell-help-menu
