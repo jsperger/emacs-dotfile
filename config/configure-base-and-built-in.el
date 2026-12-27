@@ -36,6 +36,10 @@
   (require 'server)
   (unless (server-running-p)
     (server-start))
+  ;; Load cookie-less elisp in temp dirs (agent scratch files) as lexical,
+  ;; without the missing-cookie warning; other files keep the warning.
+  (add-function :before-until internal--get-default-lexical-binding-function
+                #'my--temp-file-lexical-binding)
   )
 ;; emacs package declaration for config options ends here
 

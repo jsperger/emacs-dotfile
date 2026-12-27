@@ -1331,8 +1331,8 @@ Open the package's homepage from the elpaca manager with =C-<return>=.
 #+end_src
 *** Configure base emacs options
 :PROPERTIES:
-:LAST_MODIFIED: [2026-07-22 Wed 01:16]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.90
+:LAST_MODIFIED: [2026-12-27 Sun 11:25]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: configure-base-emacs-options
 :END:
 #+name: emacs package declaration for config options
@@ -1370,6 +1370,10 @@ Open the package's homepage from the elpaca manager with =C-<return>=.
   (require 'server)
   (unless (server-running-p)
     (server-start))
+  ;; Load cookie-less elisp in temp dirs (agent scratch files) as lexical,
+  ;; without the missing-cookie warning; other files keep the warning.
+  (add-function :before-until internal--get-default-lexical-binding-function
+                #'my--temp-file-lexical-binding)
   )
 #+end_src
 
@@ -7477,8 +7481,8 @@ a dedicated window."
 ** my-core-helpers.el
 :PROPERTIES:
 :CUSTOM_ID: my-core-helpersel
-:LAST_MODIFIED: [2026-07-22 Wed 01:15]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.90
+:LAST_MODIFIED: [2026-12-27 Sun 11:25]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 #+begin_src emacs-lisp :tangle lisp/my-core-helpers.el
 ;;; my-core-helpers.el --- Helper functions for core config -*- lexical-binding: t -*-
@@ -7486,6 +7490,22 @@ a dedicated window."
 (defun my--server-remove-kill-buffer-hook ()
   "Remove prompt if the file is opened in other clients."
   (remove-hook 'kill-buffer-query-functions 'server-kill-buffer-query-function))
+
+(defun my--temp-file-lexical-binding (from)
+  "Return t when FROM is elisp under a temporary directory.
+FROM is a file name or a buffer, as passed to
+`internal--get-default-lexical-binding-function'.  Meant as
+`:before-until' advice there: scratch files that agents load through
+emacsclient then use lexical binding without the missing-cookie
+warning, and every other file falls through to the default."
+  (let ((file (if (bufferp from)
+                  (or (buffer-local-value 'files--name-of-loading-file from)
+                      (buffer-file-name from))
+                from)))
+    (and (stringp file)
+         (seq-some (lambda (dir) (file-in-directory-p file dir))
+                   (list temporary-file-directory "/tmp/"))
+         t)))
 
 (defun my--desktop-read@inhibit-message (fn)
   "Inhibit `desktop-read' message"

@@ -4,6 +4,22 @@
   "Remove prompt if the file is opened in other clients."
   (remove-hook 'kill-buffer-query-functions 'server-kill-buffer-query-function))
 
+(defun my--temp-file-lexical-binding (from)
+  "Return t when FROM is elisp under a temporary directory.
+FROM is a file name or a buffer, as passed to
+`internal--get-default-lexical-binding-function'.  Meant as
+`:before-until' advice there: scratch files that agents load through
+emacsclient then use lexical binding without the missing-cookie
+warning, and every other file falls through to the default."
+  (let ((file (if (bufferp from)
+                  (or (buffer-local-value 'files--name-of-loading-file from)
+                      (buffer-file-name from))
+                from)))
+    (and (stringp file)
+         (seq-some (lambda (dir) (file-in-directory-p file dir))
+                   (list temporary-file-directory "/tmp/"))
+         t)))
+
 (defun my--desktop-read@inhibit-message (fn)
   "Inhibit `desktop-read' message"
   (let ((inhibit-message t))
