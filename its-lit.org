@@ -2274,13 +2274,14 @@ Window numbering
 *** Text snippet insertion and collections
 :PROPERTIES:
 :CUSTOM_ID: text-snippet-insertion-and-collections
-:LAST_MODIFIED: [2026-01-15 Thu 03:51]
-:MODIFIED_WITH_EMACS: GNU Emacs 31.0.50
+:LAST_MODIFIED: [2026-12-27 Sun 11:25]
+:MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 #+begin_src emacs-lisp 
 ;;;; ========================== Text snippets ==========================
 (use-package tempel
-  :hook ((text-mode prog-mode) . my--tempel-setup-capf)
+  ;; agent-shell-mode derives from comint-mode, so it needs its own entry
+  :hook ((text-mode prog-mode agent-shell-mode) . my--tempel-setup-capf)
   :init
   (setq tempel-trigger-prefix "<"
         tempel-path "~/.emacs.d/etc/templates/*.eld")

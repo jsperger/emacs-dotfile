@@ -278,7 +278,8 @@
 ;; [[file:../its-lit.org::#text-snippet-insertion-and-collections][Text snippet insertion and collections:1]]
 ;;;; ========================== Text snippets ==========================
 (use-package tempel
-  :hook ((text-mode prog-mode) . my--tempel-setup-capf)
+  ;; agent-shell-mode derives from comint-mode, so it needs its own entry
+  :hook ((text-mode prog-mode agent-shell-mode) . my--tempel-setup-capf)
   :init
   (setq tempel-trigger-prefix "<"
         tempel-path "~/.emacs.d/etc/templates/*.eld")
