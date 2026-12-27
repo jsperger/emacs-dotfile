@@ -24,11 +24,13 @@ Otherwise look up identifiers FIRST and SECOND."
     (cons (my--agent-relay-config first)
           (my--agent-relay-config second))))
 
-(defun my--agent-relay-new-shell (root config)
-  "Start a fresh agent-shell for CONFIG in ROOT and return its buffer."
+(defun my--agent-relay-new-shell (root config &optional background)
+  "Start a fresh agent-shell for CONFIG in ROOT and return its buffer.
+The shell is displayed and selected unless BACKGROUND is non-nil."
   ;; `agent-shell--new-shell' always starts a new session, so
   ;; `agent-shell-session-strategy' doesn't prompt.
-  (agent-shell--new-shell :location root :config config))
+  (agent-shell--new-shell :location root :config config
+                          :no-display background))
 
 (defun my--agent-relay-when-ready (buf fn)
   "Call FN once agent-shell BUF has finished initializing."

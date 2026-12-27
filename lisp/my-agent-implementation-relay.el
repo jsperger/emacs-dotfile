@@ -61,8 +61,8 @@ PICK, choose both agents for this run."
          (stem (file-name-base plan))
          (rev1 (expand-file-name (format "%s-pr-review.md" stem) reviews))
          (rev2 (expand-file-name (format "%s-pr-review-2.md" stem) reviews))
+         (reviewer (my--agent-relay-new-shell root (cdr configs) t))
          (implementer (my--agent-relay-new-shell root (car configs)))
-         (reviewer (my--agent-relay-new-shell root (cdr configs)))
          (pr nil))
     (my--agent-relay-chain
      `((,implementer
