@@ -15,7 +15,7 @@ count of {{{word-count}}}.*
 :PROPERTIES:
 :TOC:      :include all :depth 4
 :CUSTOM_ID: detailed-outline
-:LAST_MODIFIED: [2026-12-16 Wed 01:36]
+:LAST_MODIFIED: [2026-12-27 Sun 11:25]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 :CONTENTS:
@@ -212,6 +212,7 @@ count of {{{word-count}}}.*
   - [[#my-agent-relayel][my-agent-relay.el]]
   - [[#my-agent-planning-relayel][my-agent-planning-relay.el]]
   - [[#my-agent-implementation-relayel][my-agent-implementation-relay.el]]
+  - [[#my-agent-shell-freehandel][my-agent-shell-freehand.el]]
   - [[#my-org-helpersel][my-org-helpers.el]]
   - [[#my-theme-helpersel][my-theme-helpers.el]]
   - [[#my-vc-helpersel][my-vc-helpers.el]]
