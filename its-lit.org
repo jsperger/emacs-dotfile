@@ -5148,7 +5148,7 @@ TODO: Prune evil config, seems like it has a lot of accumulated cruft.
 ** setup-llm.el
 :PROPERTIES:
 :CUSTOM_ID: setup-llmel
-:LAST_MODIFIED: [2026-12-23 Wed 13:32]
+:LAST_MODIFIED: [2026-12-27 Sun 09:29]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :END:
 
@@ -5253,7 +5253,8 @@ to installing its helper script to the root of the emacs user directory.
     "ac" 'agent-shell-anthropic-start-claude-code
     "ah" 'my--agent-shell-freehand-start
     "ai" (cons "agent-shell" (make-sparse-keymap))
-    "aii" 'agent-shell
+    "aia" 'agent-shell
+    "aii" 'agent-shell-new-shell
     "ait" 'agent-shell-toggle
     "aib" 'agent-shell-switch-buffer
     "ais" 'agent-shell-send-dwim

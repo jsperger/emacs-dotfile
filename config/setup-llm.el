@@ -95,7 +95,8 @@
     "ac" 'agent-shell-anthropic-start-claude-code
     "ah" 'my--agent-shell-freehand-start
     "ai" (cons "agent-shell" (make-sparse-keymap))
-    "aii" 'agent-shell
+    "aia" 'agent-shell
+    "aii" 'agent-shell-new-shell
     "ait" 'agent-shell-toggle
     "aib" 'agent-shell-switch-buffer
     "ais" 'agent-shell-send-dwim
@@ -103,6 +104,7 @@
     "aiw" 'agent-shell-new-worktree-shell
     "aih" 'agent-shell-help-menu
     "aip" 'my--agent-planning-relay
+    "aiP" 'my--agent-implementation-planning-relay
     "aie" 'my--agent-implementation-relay
     )
   (despot-def agent-shell-mode-map
