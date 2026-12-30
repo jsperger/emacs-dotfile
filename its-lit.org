@@ -6604,7 +6604,7 @@ Activities seems to be more of a session manager + window manager
 
 **** Markdown mode
 :PROPERTIES:
-:LAST_MODIFIED: [2026-12-22 Tue 21:10]
+:LAST_MODIFIED: [2026-12-29 Tue 21:03]
 :MODIFIED_WITH_EMACS: GNU Emacs 32.0.50
 :CUSTOM_ID: markdown-mode
 :END:
@@ -6710,8 +6710,8 @@ specific readme -> github-flavored markdown mode hook.
   (grip-preview-in-webkit t "Use embedded webkit to preview")
   :config
   (let ((credential (auth-source-user-and-password "api.github.com")))
-  (setopt grip-github-user (car credential)
-        grip-github-password (cadr credential)))
+    (setopt grip-github-user (car credential)
+            grip-github-password (cadr credential)))
   )
 
 ;; math rendering
@@ -6720,8 +6720,16 @@ specific readme -> github-flavored markdown mode hook.
   :custom
   (latex-to-svg-backend-latex-program "dvilualatex"
                                       "LuaLaTeX with DVI output, which the dvisvgm pipeline needs")
-  (latex-to-svg-backend-preamble-packages "\\usepackage{unicode-math}"
-                                          "OpenType math fonts and Unicode math input")
+  (latex-to-svg-backend-preamble-packages
+   "\\usepackage{unicode-math}
+\\setmainfont{IBM Plex Sans}
+\\setmathfont{IBM Plex Math}"
+   "OpenType math fonts and Unicode math input; sans to match markdown text")
+  ;; TL2026 bug: dumping a .fmt on top of dvilualatex.fmt crashes in
+  ;; lua-uni-stage-tables.lua:141 (expl3's pre_dump re-serializes the
+  ;; deserialized Unicode tables). Re-enable once a dump succeeds.
+  (latex-to-svg-backend-precompile nil
+                                   "Format dumps fail under TeX Live 2026 LuaLaTeX")
   )
 #+end_src
 

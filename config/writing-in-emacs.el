@@ -122,8 +122,16 @@
   :custom
   (latex-to-svg-backend-latex-program "dvilualatex"
                                       "LuaLaTeX with DVI output, which the dvisvgm pipeline needs")
-  (latex-to-svg-backend-preamble-packages "\\usepackage{unicode-math}"
-                                          "OpenType math fonts and Unicode math input")
+  (latex-to-svg-backend-preamble-packages
+   "\\usepackage{unicode-math}
+\\setmainfont{IBM Plex Sans}
+\\setmathfont{IBM Plex Math}"
+   "OpenType math fonts and Unicode math input; sans to match markdown text")
+  ;; TL2026 bug: dumping a .fmt on top of dvilualatex.fmt crashes in
+  ;; lua-uni-stage-tables.lua:141 (expl3's pre_dump re-serializes the
+  ;; deserialized Unicode tables). Re-enable once a dump succeeds.
+  (latex-to-svg-backend-precompile nil
+                                   "Format dumps fail under TeX Live 2026 LuaLaTeX")
   )
 ;; Markdown mode:1 ends here
 
