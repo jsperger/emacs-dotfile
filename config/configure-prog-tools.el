@@ -21,6 +21,9 @@
                    lsp-bridge-enable-hover-diagnostic t
                    acm-enable-preview t
                    )
+  ;; R packages' C code: see `my--lsp-bridge-server-by-project'
+  (setq lsp-bridge-get-single-lang-server-by-project
+        #'my--lsp-bridge-server-by-project)
   (evil-set-initial-state 'lsp-bridge-ref-mode 'emacs)
 
   :general  (tyrant-def "l" (cons "lsp" (make-sparse-keymap))
